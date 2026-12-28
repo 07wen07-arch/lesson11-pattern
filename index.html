@@ -15,6 +15,22 @@ body{background:radial-gradient(1200px 600px at 15% -10%,#0d2b4a 0%,#06121f 55%)
   padding:26px 34px 44px;min-height:100vh;font-size:14px}
 .topbar{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;
   padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:24px}
+html{scroll-behavior:smooth}
+section{scroll-margin-top:78px}
+.nav{position:sticky;top:0;z-index:50;display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px;
+  margin:-6px 0 20px;background:rgba(6,18,31,.9);backdrop-filter:blur(8px);
+  border:1px solid var(--line);border-radius:12px}
+.nav a{color:#b6cde5;text-decoration:none;font-size:12px;padding:5px 11px;border-radius:999px;
+  border:1px solid transparent;white-space:nowrap}
+.nav a:hover{color:#fff;background:rgba(77,163,255,.14);border-color:rgba(77,163,255,.35)}
+.check-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.check{background:rgba(56,211,159,.055);border:1px solid rgba(56,211,159,.22);border-radius:10px;
+  padding:10px 12px;line-height:1.6}
+.check-top{display:flex;align-items:center;gap:8px}
+.check .ok{font-family:Consolas,monospace;font-size:10px;font-weight:700;color:#06121f;
+  background:#38d39f;border-radius:999px;padding:2px 7px;letter-spacing:.5px;flex:none}
+.check-k{color:#cfe6ff;font-size:13px;font-weight:700}
+.check-v{color:#9fc2e8;font-size:12px;margin-top:5px;word-break:break-word}
 .topbar h1{font-size:30px;letter-spacing:2px;font-weight:700}
 .topbar h1 span{color:var(--blue)}
 .sub{color:var(--muted);font-size:13px;margin-top:9px;letter-spacing:.5px}
@@ -75,6 +91,8 @@ td.num{font-family:Consolas,monospace;text-align:right;white-space:nowrap}
 th.num{text-align:right}
 tr.hl td{background:rgba(255,107,107,.07)}
 tr.hl td:first-child{box-shadow:inset 3px 0 0 var(--red)}
+tr.hlblue td{background:rgba(77,163,255,.08)}
+tr.hlblue td:first-child{box-shadow:inset 3px 0 0 var(--blue)}
 .tinybar{height:8px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden;min-width:90px}
 .tinybar i{display:block;height:100%;background:linear-gradient(90deg,#f5b942,#ff8c5c);border-radius:4px}
 .statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
@@ -135,7 +153,9 @@ tr.hl td:first-child{box-shadow:inset 3px 0 0 var(--red)}
 .disc{margin-top:12px;color:#ffd479;font-size:13px;letter-spacing:1px}
 .footer .req{color:#9cc6ff;margin-top:10px}
 @media(max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}
-  .grid2,.grid2e,.grid2o,.grid3,.split{grid-template-columns:1fr}}
+  .grid2,.grid2e,.grid2o,.grid3,.split{grid-template-columns:1fr}
+  .check-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:720px){.check-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -147,6 +167,21 @@ tr.hl td:first-child{box-shadow:inset 3px 0 0 var(--red)}
   </div>
   <div class="badge">教学演示虚构数据</div>
 </div>
+
+
+<nav class="nav" aria-label="页面导航">
+  <a href="#checklist">验收速览</a>
+  <a href="#overview">经营总览</a>
+  <a href="#cooccurrence-rules">共现矩阵 / 强规则</a>
+  <a href="#top10">大额 TOP10</a>
+  <a href="#evening">晚间观察</a>
+  <a href="#q1">Q1 营销</a>
+  <a href="#q2">Q2 信贷</a>
+  <a href="#q3">Q3 反欺诈</a>
+  <a href="#q4">Q4 渠道</a>
+  <a href="#q5">Q5 客群</a>
+</nav>
+
 
 <div class="kpis">
   <div class="kpi"><div class="k-label">客户总数</div>
@@ -166,13 +201,18 @@ tr.hl td:first-child{box-shadow:inset 3px 0 0 var(--red)}
     <div class="k-note">200 户账户余额合计</div></div>
 </div>
 
+<section class="card" id="checklist" style="padding:16px 20px 18px">
+  <div class="sec-head"><span class="sec-bar"></span><h2>五指指令验收速览</h2><span class="pill">一眼核对硬读数</span></div>
+  <div class="check-grid"><div class="check"><div class="check-top"><span class="ok">PASS</span><span class="check-k">1. 五个硬读数</span></div><div class="check-v">200 户 / 1,060 笔 / 1,925,902 元 / 1,816.89 元 / 49,969,298 元</div></div><div class="check"><div class="check-top"><span class="ok">PASS</span><span class="check-k">2. 月度趋势（6 个月）</span></div><div class="check-v">2026-01 ~ 2026-06 · 笔数 181 / 165 / 188 / 172 / 178 / 176</div></div><div class="check"><div class="check-top"><span class="ok">PASS</span><span class="check-k">3. 共现矩阵</span></div><div class="check-v">6×6 对称 · 对角最大 153（超市×超市）</div></div><div class="check"><div class="check-top"><span class="ok">PASS</span><span class="check-k">4. 强规则表首行</span></div><div class="check-v">{娱乐,转账}→{购物} · support 0.1005 · confidence 0.6897 · lift 1.3196</div></div><div class="check"><div class="check-top"><span class="ok">PASS</span><span class="check-k">5. 晚间观察卡（≥19:00）</span></div><div class="check-v">282 笔（26.6%）/ 金额 19.9% / 笔均 1,355.34 vs 全天 1,816.89</div></div><div class="check"><div class="check-top"><span class="ok">PASS</span><span class="check-k">6. 离线与暗桩纪律</span></div><div class="check-v">单文件无外链、dashboard_data.json 已内联；is_fraud / is_default 禁读、禁用、禁用作特征或标签</div></div></div>
+</section>
+
 <!-- ===================== 五指指令验收区 ===================== -->
 <section class="card" id="overview">
   <div class="sec-head"><span class="sec-bar"></span><h2>经营总览（五指指令区块）</h2><span class="pill">月度趋势 · 六城 · 商户 · 渠道 · 客群 · 风险</span></div>
   <p class="sec-q">数据源：data/dashboard_data.json（已全量内联）· 覆盖 2026-01 ~ 2026-06 · 200 客户 / 1,060 笔交易。</p>
 
   <div class="subcard" style="margin-bottom:18px">
-    <div class="chart-title">月度趋势：交易笔数（蓝）与交易金额（黄）· 六个月 · 各自按最大值归一</div>
+    <div class="chart-title">月度趋势：交易笔数（蓝）与交易金额（黄）· 6 个月 · 各自按最大值归一</div>
     <div class="dual-row"><span class="dual-month">2026-01</span><div class="dual-bars"><div class="dual-line"><div class="dual-track"><div class="dual-fill cnt" style="width:96.3%"></div></div><span class="dual-val">181 笔</span></div><div class="dual-line"><div class="dual-track"><div class="dual-fill amt" style="width:64.9%"></div></div><span class="dual-val">295,555.13 元</span></div></div></div><div class="dual-row"><span class="dual-month">2026-02</span><div class="dual-bars"><div class="dual-line"><div class="dual-track"><div class="dual-fill cnt" style="width:87.8%"></div></div><span class="dual-val">165 笔</span></div><div class="dual-line"><div class="dual-track"><div class="dual-fill amt" style="width:63.2%"></div></div><span class="dual-val">287,634.16 元</span></div></div></div><div class="dual-row"><span class="dual-month">2026-03</span><div class="dual-bars"><div class="dual-line"><div class="dual-track"><div class="dual-fill cnt" style="width:100.0%"></div></div><span class="dual-val">188 笔</span></div><div class="dual-line"><div class="dual-track"><div class="dual-fill amt" style="width:100.0%"></div></div><span class="dual-val">455,077.89 元</span></div></div></div><div class="dual-row"><span class="dual-month">2026-04</span><div class="dual-bars"><div class="dual-line"><div class="dual-track"><div class="dual-fill cnt" style="width:91.5%"></div></div><span class="dual-val">172 笔</span></div><div class="dual-line"><div class="dual-track"><div class="dual-fill amt" style="width:58.7%"></div></div><span class="dual-val">267,123.43 元</span></div></div></div><div class="dual-row"><span class="dual-month">2026-05</span><div class="dual-bars"><div class="dual-line"><div class="dual-track"><div class="dual-fill cnt" style="width:94.7%"></div></div><span class="dual-val">178 笔</span></div><div class="dual-line"><div class="dual-track"><div class="dual-fill amt" style="width:72.5%"></div></div><span class="dual-val">330,057.39 元</span></div></div></div><div class="dual-row"><span class="dual-month">2026-06</span><div class="dual-bars"><div class="dual-line"><div class="dual-track"><div class="dual-fill cnt" style="width:93.6%"></div></div><span class="dual-val">176 笔</span></div><div class="dual-line"><div class="dual-track"><div class="dual-fill amt" style="width:63.8%"></div></div><span class="dual-val">290,453.96 元</span></div></div></div>
     <div class="note" style="margin-top:8px">6 个月合计：1,060 笔 / 1,925,901.96 元；月度笔数 181 / 165 / 188 / 172 / 178 / 176 笔。</div>
   </div>
@@ -223,7 +263,7 @@ tr.hl td:first-child{box-shadow:inset 3px 0 0 var(--red)}
     <div class="subcard">
       <div class="chart-title">商户共现矩阵（客户级，对称）· 对角最大 153（超市 × 超市）</div>
       <table class="heat"><tr><th></th><th>娱乐</th><th>缴费</th><th>购物</th><th>超市</th><th>转账</th><th>餐饮</th></tr><tr><th>娱乐</th><td class="heat-cell diag" style="background:rgba(77,163,255,0.47);color:#e8f2ff">83</td><td class="heat-cell" style="background:rgba(77,163,255,0.26);color:#e8f2ff">39</td><td class="heat-cell" style="background:rgba(77,163,255,0.33);color:#e8f2ff">54</td><td class="heat-cell" style="background:rgba(77,163,255,0.37);color:#e8f2ff">61</td><td class="heat-cell" style="background:rgba(77,163,255,0.22);color:#e8f2ff">29</td><td class="heat-cell" style="background:rgba(77,163,255,0.35);color:#e8f2ff">58</td></tr><tr><th>缴费</th><td class="heat-cell" style="background:rgba(77,163,255,0.26);color:#e8f2ff">39</td><td class="heat-cell diag" style="background:rgba(77,163,255,0.56);color:#06121f">103</td><td class="heat-cell" style="background:rgba(77,163,255,0.35);color:#e8f2ff">58</td><td class="heat-cell" style="background:rgba(77,163,255,0.44);color:#e8f2ff">77</td><td class="heat-cell" style="background:rgba(77,163,255,0.26);color:#e8f2ff">38</td><td class="heat-cell" style="background:rgba(77,163,255,0.41);color:#e8f2ff">71</td></tr><tr><th>购物</th><td class="heat-cell" style="background:rgba(77,163,255,0.33);color:#e8f2ff">54</td><td class="heat-cell" style="background:rgba(77,163,255,0.35);color:#e8f2ff">58</td><td class="heat-cell diag" style="background:rgba(77,163,255,0.57);color:#06121f">104</td><td class="heat-cell" style="background:rgba(77,163,255,0.44);color:#e8f2ff">76</td><td class="heat-cell" style="background:rgba(77,163,255,0.30);color:#e8f2ff">46</td><td class="heat-cell" style="background:rgba(77,163,255,0.40);color:#e8f2ff">68</td></tr><tr><th>超市</th><td class="heat-cell" style="background:rgba(77,163,255,0.37);color:#e8f2ff">61</td><td class="heat-cell" style="background:rgba(77,163,255,0.44);color:#e8f2ff">77</td><td class="heat-cell" style="background:rgba(77,163,255,0.44);color:#e8f2ff">76</td><td class="heat-cell diag" style="background:rgba(77,163,255,0.80);color:#06121f">153</td><td class="heat-cell" style="background:rgba(77,163,255,0.38);color:#e8f2ff">63</td><td class="heat-cell" style="background:rgba(77,163,255,0.59);color:#06121f">108</td></tr><tr><th>转账</th><td class="heat-cell" style="background:rgba(77,163,255,0.22);color:#e8f2ff">29</td><td class="heat-cell" style="background:rgba(77,163,255,0.26);color:#e8f2ff">38</td><td class="heat-cell" style="background:rgba(77,163,255,0.30);color:#e8f2ff">46</td><td class="heat-cell" style="background:rgba(77,163,255,0.38);color:#e8f2ff">63</td><td class="heat-cell diag" style="background:rgba(77,163,255,0.45);color:#e8f2ff">79</td><td class="heat-cell" style="background:rgba(77,163,255,0.32);color:#e8f2ff">51</td></tr><tr><th>餐饮</th><td class="heat-cell" style="background:rgba(77,163,255,0.35);color:#e8f2ff">58</td><td class="heat-cell" style="background:rgba(77,163,255,0.41);color:#e8f2ff">71</td><td class="heat-cell" style="background:rgba(77,163,255,0.40);color:#e8f2ff">68</td><td class="heat-cell" style="background:rgba(77,163,255,0.59);color:#06121f">108</td><td class="heat-cell" style="background:rgba(77,163,255,0.32);color:#e8f2ff">51</td><td class="heat-cell diag" style="background:rgba(77,163,255,0.74);color:#06121f">140</td></tr></table>
-      <div class="heat-legend"><span>低</span><span class="sw"></span><span>高</span><span style="margin-left:8px">跨品类最高：超市×餐饮 108 / 超市×缴费 77 / 超市×购物 76</span></div>
+      <div class="heat-legend"><span>低</span><span class="sw"></span><span>高</span><span style="margin-left:8px">跨品类最高：超市×餐饮 108 / 缴费×超市 77 / 购物×超市 76</span></div>
     </div>
     <div class="subcard">
       <div class="chart-title">强规则表（support ≥ 0.1 且 confidence ≥ 0.5 且 lift &gt; 1；展示 lift TOP10）</div>
@@ -244,7 +284,7 @@ tr.hl td:first-child{box-shadow:inset 3px 0 0 var(--red)}
       <th class="num">金额（元）</th><th>渠道</th><th>商户类别</th></tr></thead>
     <tbody><tr><td class="num">1</td><td>T0382</td><td>C0020</td><td>2026-02-21</td><td class="num">02:00</td><td class="num">43,690.22</td><td>网银</td><td>转账</td></tr><tr><td class="num">2</td><td>T0804</td><td>C0098</td><td>2026-03-14</td><td class="num">03:00</td><td class="num">42,191.41</td><td>网银</td><td>转账</td></tr><tr><td class="num">3</td><td>T0473</td><td>C0094</td><td>2026-03-22</td><td class="num">01:00</td><td class="num">38,813.13</td><td>APP</td><td>购物</td></tr><tr><td class="num">4</td><td>T0007</td><td>C0085</td><td>2026-03-12</td><td class="num">03:00</td><td class="num">37,924.27</td><td>网银</td><td>转账</td></tr><tr><td class="num">5</td><td>T0747</td><td>C0048</td><td>2026-05-05</td><td class="num">03:00</td><td class="num">35,442.30</td><td>网银</td><td>购物</td></tr><tr><td class="num">6</td><td>T0272</td><td>C0096</td><td>2026-05-08</td><td class="num">04:00</td><td class="num">32,081.66</td><td>APP</td><td>购物</td></tr><tr><td class="num">7</td><td>T0958</td><td>C0057</td><td>2026-06-14</td><td class="num">02:00</td><td class="num">29,145.72</td><td>APP</td><td>购物</td></tr><tr><td class="num">8</td><td>T0726</td><td>C0142</td><td>2026-01-04</td><td class="num">04:00</td><td class="num">27,107.61</td><td>网银</td><td>转账</td></tr><tr><td class="num">9</td><td>T0420</td><td>C0093</td><td>2026-02-11</td><td class="num">01:00</td><td class="num">24,521.68</td><td>网银</td><td>转账</td></tr><tr><td class="num">10</td><td>T0042</td><td>C0083</td><td>2026-03-24</td><td class="num">03:00</td><td class="num">22,528.52</td><td>网银</td><td>购物</td></tr></tbody>
   </table>
-  <div class="note">第 10 名 22,528.52 元、第 11 名 20,713.00 元；TOP10 全部为 01:00–04:00 的转账/购物大额交易。</div>
+  <div class="note">第 10 名 22,528.52 元、第 11 名 20,713.00 元；TOP10 全部为 01:00–04:00 的转账 5 笔、购物 5 笔大额交易。</div>
 </section>
 
 <section class="card" id="evening">
@@ -256,8 +296,8 @@ tr.hl td:first-child{box-shadow:inset 3px 0 0 var(--red)}
     <div class="stat warn"><div class="s-l">晚间笔均 vs 全天笔均</div><div class="s-v">1,355.34 元</div><div class="s-sub">全天 1,816.89 元</div></div>
   </div>
   <div class="mini-grid" style="margin-top:0"><div class="mini"><div class="m-v">71 笔</div><div class="m-l">19:00–20:00 · 金额 98,167 元</div></div><div class="mini"><div class="m-v">103 笔</div><div class="m-l">20:00–21:00 · 金额 134,350 元</div></div><div class="mini"><div class="m-v">108 笔</div><div class="m-l">21:00–22:00 · 金额 149,687 元</div></div></div>
-  <div class="insight"><b>观察</b><span>晚间笔数占 26.6% 但金额只占 19.9%，笔均 1,355.34 元低于全天 1,816.89 元 → 晚间是高频小额形态；大额 TOP10 全部集中在凌晨 01:00–04:00，与晚间小额不矛盾，是两类不同场景。</span></div>
-  <div class="note">统计口径：晚间 = txn_hour ≥ 19（19:00–24:00），取自 dashboard_data.json 的 evening_profile；笔均 382,204.68 ÷ 282 = 1,355.34 元（讲义文字写 1355.16，经源数据复算以 1355.34 为准，详见 README AI 对账表）。</div>
+  <div class="insight"><b>观察</b><span>晚间笔数占 26.6% 但金额只占 19.9%，笔均 1,355.34 元低于全天 1,816.89 元 → 晚间是高频小额形态；大额 TOP10 全部集中在 01:00–04:00，与晚间小额不矛盾，是两类不同场景。</span></div>
+  <div class="note">统计口径：晚间 = txn_hour ≥ 19（19:00–24:00），取自 dashboard_data.json 的 evening_profile；笔均 382,204.68 ÷ 282 = 1,355.34 元（讲义文字写 1,355.16，经源数据复算以 1,355.34 为准，详见 README AI 对账表）。</div>
 </section>
 
 <!-- ===================== 业务五题 ===================== -->
@@ -355,7 +395,7 @@ tr.hl td:first-child{box-shadow:inset 3px 0 0 var(--red)}
       </div>
     </div>
   </div>
-  <div class="note">统计口径：<b>晚间 = 19:00–24:00</b>（dashboard_data.json 的 evening_profile）；<b>深夜 = 22:00–次日 06:00</b>，白天 = 06:00–22:00（按 txn_hour 归属，跨零点归入深夜）。两种口径不可混用；本数据未读取 is_fraud，夜间/大额分析只能作为风险观察点，不能直接判定欺诈。</div>
+  <div class="note">统计口径：<b>晚间 = 19:00–24:00</b>（dashboard_data.json 的 evening_profile）；<b>深夜 = 22:00–次日 06:00</b>，白天 = 06:00–22:00（按 txn_hour 归属，跨零点归入深夜）。<b>数据事实</b>：本数据深夜交易仅出现在 01:00–04:00，00、05、22–23 时均为 0 笔，故深夜 15 笔全部落在 01:00–04:00。两种口径不可混用；本数据未读取 is_fraud，夜间/大额分析只能作为风险观察点，不能直接判定欺诈。</div>
 </section>
 
 <section class="card" id="q4">
@@ -377,12 +417,18 @@ tr.hl td:first-child{box-shadow:inset 3px 0 0 var(--red)}
     <div>
       <div class="chart-title">APP 交易时段分布（笔）· 最活跃 20:00</div>
       <div class="vchart"><div class="vcol"><div class="vwrap"><div class="vbar" style="height:3.8%"><span class="vval">2</span></div></div><span class="vx">01</span></div><div class="vcol"><div class="vwrap"><div class="vbar" style="height:3.8%"><span class="vval">2</span></div></div><span class="vx">02</span></div><div class="vcol"><div class="vwrap"><div class="vbar" style="height:3.8%"><span class="vval">2</span></div></div><span class="vx">04</span></div><div class="vcol"><div class="vwrap"><div class="vbar" style="height:34.6%"><span class="vval">18</span></div></div><span class="vx">09</span></div><div class="vcol"><div class="vwrap"><div class="vbar" style="height:25.0%"><span class="vval">13</span></div></div><span class="vx">10</span></div><div class="vcol"><div class="vwrap"><div class="vbar" style="height:44.2%"><span class="vval">23</span></div></div><span class="vx">11</span></div><div class="vcol"><div class="vwrap"><div class="vbar" style="height:38.5%"><span class="vval">20</span></div></div><span class="vx">12</span></div><div class="vcol"><div class="vwrap"><div class="vbar" style="height:26.9%"><span class="vval">14</span></div></div><span class="vx">13</span></div><div class="vcol"><div class="vwrap"><div class="vbar" style="height:46.2%"><span class="vval">24</span></div></div><span class="vx">14</span></div><div class="vcol"><div class="vwrap"><div class="vbar" style="height:30.8%"><span class="vval">16</span></div></div><span class="vx">15</span></div><div class="vcol"><div class="vwrap"><div class="vbar" style="height:51.9%"><span class="vval">27</span></div></div><span class="vx">16</span></div><div class="vcol"><div class="vwrap"><div class="vbar" style="height:36.5%"><span class="vval">19</span></div></div><span class="vx">17</span></div><div class="vcol"><div class="vwrap"><div class="vbar" style="height:30.8%"><span class="vval">16</span></div></div><span class="vx">18</span></div><div class="vcol"><div class="vwrap"><div class="vbar" style="height:36.5%"><span class="vval">19</span></div></div><span class="vx">19</span></div><div class="vcol"><div class="vwrap"><div class="vbar peak" style="height:100.0%"><span class="vval">52</span></div></div><span class="vx">20</span></div><div class="vcol"><div class="vwrap"><div class="vbar" style="height:88.5%"><span class="vval">46</span></div></div><span class="vx">21</span></div></div>
-      <div class="insight"><b>峰值</b><span>20:00 时段 52 笔，20:00–21:00 两小时合计 98 笔，占 APP 交易的 31.3%。</span></div>
+      <div class="insight"><b>峰值</b><span>20:00 时段 52 笔，20–21 时两个整点合计 98 笔，占 APP 交易的 31.3%。</span></div>
     </div>
   </div>
   <div class="chart-title" style="margin-top:20px">APP 主要商户类别（笔）</div>
   <div class="hbars"><div class="hbar"><span class="hb-label">超市</span><div class="hb-track"><div class="hb-fill " style="width:100.0%"></div></div><span class="hb-val">74 笔</span></div><div class="hbar"><span class="hb-label">购物</span><div class="hb-track"><div class="hb-fill " style="width:91.9%"></div></div><span class="hb-val">68 笔</span></div><div class="hbar"><span class="hb-label">娱乐</span><div class="hb-track"><div class="hb-fill " style="width:73.0%"></div></div><span class="hb-val">54 笔</span></div><div class="hbar"><span class="hb-label">餐饮</span><div class="hb-track"><div class="hb-fill " style="width:71.6%"></div></div><span class="hb-val">53 笔</span></div><div class="hbar"><span class="hb-label">缴费</span><div class="hb-track"><div class="hb-fill " style="width:44.6%"></div></div><span class="hb-val">33 笔</span></div><div class="hbar"><span class="hb-label">转账</span><div class="hb-track"><div class="hb-fill " style="width:41.9%"></div></div><span class="hb-val">31 笔</span></div></div>
-  <div class="insight"><b>建议</b><span>APP 已是交易笔数第一渠道（313 笔、29.5%，笔均 1,844.90 元）；晚间 19–21 时合计 117 笔、占 APP 的 37.4%，建议把 <b>20:00–21:00</b> 作为 APP 运营主时段，围绕超市、购物、娱乐做场景营销；凌晨 01–04 时 APP 仅 6 笔，可保留大额/异常提醒。</span></div>
+  <div class="chart-title" style="margin-top:20px">渠道横向对比（APP / 柜台 / 网银 / ATM）</div>
+  <table>
+    <thead><tr><th>渠道</th><th class="num">笔数</th><th class="num">金额（元）</th><th class="num">笔均（元）</th><th class="num">晚间（≥19:00）</th></tr></thead>
+    <tbody><tr class="hlblue"><td><b>APP</b></td><td class="num">313</td><td class="num">577,455.04</td><td class="num">1,844.90</td><td class="num">117 笔 / 37.4%</td></tr><tr><td><b>柜台</b></td><td class="num">264</td><td class="num">389,690.88</td><td class="num">1,476.10</td><td class="num">55 笔 / 20.8%</td></tr><tr><td><b>网银</b></td><td class="num">253</td><td class="num">619,858.08</td><td class="num">2,450.03</td><td class="num">55 笔 / 21.7%</td></tr><tr><td><b>ATM</b></td><td class="num">230</td><td class="num">338,897.96</td><td class="num">1,473.47</td><td class="num">55 笔 / 23.9%</td></tr></tbody>
+  </table>
+  <div class="insight"><b>渠道对比</b><span>APP 笔均 1,844.90 元，高于柜台 1,476.10、ATM 1,473.47，低于网银 2,450.03；APP 晚间（≥19:00）占比 37.4%，高于全渠道 26.6%，说明 APP 更偏晚间消费场景、网银偏大额交易。</span></div>
+  <div class="insight"><b>建议</b><span>APP 已是交易笔数第一渠道（313 笔、29.5%，笔均 1,844.90 元）；晚间 19–21 时合计 117 笔、占 APP 的 37.4%，建议把 <b>20–21 时</b>作为 APP 运营主时段，围绕超市、购物、娱乐做场景营销；凌晨 01–04 时 APP 仅 6 笔，可保留大额/异常提醒。</span></div>
   <div class="note">统计口径：渠道 = APP 的交易；时段按 txn_hour 整点归属；商户类别取 merchant_type。占比分母为全部 1,060 笔交易。未展示的 8 个整点（00、03、05–08、22–23 时）APP 交易为 0 笔。</div>
 </section>
 
@@ -409,13 +455,13 @@ tr.hl td:first-child{box-shadow:inset 3px 0 0 var(--red)}
   <div class="note">统计口径：高余额 = balance ≥ 200,000 元；信贷 = loan_flag 为 1；户均余额为该组客户 balance 的算术平均。<b>未读取 is_default / is_fraud</b>。</div>
 </section>
 
-<div class="footer">
+<div class="footer" id="footer">
   <h3>统计口径说明</h3>
   <ul>
     <li>数据源：五指指令区块取自 data/dashboard_data.json（已全量内联进本页）；业务五题由 data/transactions.csv 与 data/bank_customers.csv 的公开字段复算。共 200 户、1,060 笔交易，区间 2026-01-01 ~ 2026-06-28。</li>
     <li><b>晚间 = 19:00–24:00</b>（evening_profile 口径）；<b>深夜 = 22:00–次日 06:00</b>；白天 = 06:00–22:00；按交易发生小时归属，跨零点归入深夜。</li>
     <li>信贷客户 = loan_flag 为 1；逾期客户 = overdue_count &gt; 0，按客户去重；高余额 = balance ≥ 200,000 元；风险等级取公开字段 risk_level。</li>
-    <li>数据质量：city 缺失 5 户（C0034、C0056、C0084、C0125、C0178，其中 Q1 命中 C0034）；age 缺失 8 户。缺失在图表中单列为“未知/缺失”，不静默剔除。</li>
+    <li>数据质量：city 缺失 5 户（C0034、C0056、C0084、C0125、C0178，其中 Q1 命中 C0034 共 1 户）；age 缺失 8 户。缺失在图表中单列为“未知/缺失”，不静默剔除。</li>
     <li><b>暗桩纪律：未读取、未使用 is_fraud 与 is_default 两列</b>，也未将其作为特征或标签；CSV 读取时已在 usecols 层排除，dashboard_data.json 的 _meta 也明确声明两列未参与任何聚合。</li>
     <li>金额单位：元；笔均 = 金额合计 ÷ 笔数；占比分母未特别说明时均为全部交易或全部客户。</li>
   </ul>

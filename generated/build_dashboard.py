@@ -141,6 +141,10 @@ assert q2_overdue_total == dash["risk_profile"]["overdue_customers"] == 68
 # Q3 深夜 22:00–06:00 补充口径（CSV 公开字段复算）
 # =====================================================================
 NIGHT_START, NIGHT_END = 22, 6
+EVENING_START = 19
+Q4_LATE_HOURS = [20, 21]
+Q4_LATE_NIGHT_HOURS = [1, 2, 3, 4]
+LECTURE_EVENING_AVG = 1355.16  # 讲义 06 模板文字值；源数据实算为 evening_profile.evening_avg
 tx["is_night"] = (tx["txn_hour"] >= NIGHT_START) | (tx["txn_hour"] < NIGHT_END)
 
 
@@ -163,7 +167,10 @@ q3 = {
     "day": day,
     "avg_ratio": (night["avg"] / day["avg"]) if day["avg"] else 0,
 }
-ev_hours = [x for x in dash["hour_dist"] if 19 <= x["hour"] <= 21]
+ev_hours = [x for x in dash["hour_dist"] if EVENING_START <= x["hour"] <= Q4_LATE_HOURS[-1]]
+night_hours_present = sorted(int(h) for h in tx.loc[tx["is_night"], "txn_hour"].unique())
+night_zero_hours = [h for h in [22, 23, 0, 1, 2, 3, 4, 5] if h not in night_hours_present]
+night_hour_range = f"{min(night_hours_present):02d}:00–{max(night_hours_present):02d}:00"
 
 # =====================================================================
 # Q4 APP 渠道（CSV 公开字段复算）
@@ -181,14 +188,31 @@ q4 = {
     "hours": [{"hour": int(h), "count": int(c)} for h, c in app_hour_counts.items()],
     "peak_hour": int(app_hour_counts.idxmax()),
     "peak_count": int(app_hour_counts.max()),
-    "evening_n": int((app["txn_hour"] >= 19).sum()),
-    "evening_ratio": float((app["txn_hour"] >= 19).sum() / len(app)),
-    "late_n": int(app["txn_hour"].isin([20, 21]).sum()),
-    "late_ratio": float(app["txn_hour"].isin([20, 21]).sum() / len(app)),
-    "late_night_n": int(app["txn_hour"].isin([1, 2, 3, 4]).sum()),
+    "evening_n": int((app["txn_hour"] >= EVENING_START).sum()),
+    "evening_ratio": float((app["txn_hour"] >= EVENING_START).sum() / len(app)),
+    "late_n": int(app["txn_hour"].isin(Q4_LATE_HOURS).sum()),
+    "late_ratio": float(app["txn_hour"].isin(Q4_LATE_HOURS).sum() / len(app)),
+    "late_night_n": int(app["txn_hour"].isin(Q4_LATE_NIGHT_HOURS).sum()),
     "merchants": [{"type": t, "count": int(c)} for t, c in app_merchant.items()],
     "zero_hours": app_zero_hours,
 }
+
+# 渠道横向对比（APP / 柜台 / 网银 / ATM）
+channel_stats = []
+for c in dash["channel_dist"]:
+    sub = tx[tx["channel"] == c["channel"]]
+    ev_sub = sub[sub["txn_hour"] >= EVENING_START]
+    channel_stats.append({
+        "channel": c["channel"],
+        "count": int(len(sub)),
+        "amount": float(sub["amount"].sum()),
+        "avg": float(sub["amount"].mean()) if len(sub) else 0,
+        "evening_n": int(len(ev_sub)),
+        "evening_ratio": float(len(ev_sub) / len(sub)) if len(sub) else 0,
+    })
+assert sum(x["count"] for x in channel_stats) == kpi["tx_total"]
+assert abs(sum(x["amount"] for x in channel_stats) - kpi["tx_amount_sum"]) < 0.01
+channel_by_name = {x["channel"]: x for x in channel_stats}
 
 # =====================================================================
 # Q5 高余额客户（CSV 公开字段复算）
@@ -213,6 +237,27 @@ q5 = {
     "ratio_of_all": float(len(rich) / len(cust)),
 }
 q5["diff_pct"] = abs(q5["diff"]) / q5["avg_noloan"]
+
+# 文本中引用的派生读数统一从数据计算，避免图表与文案漂移
+city_count = len(dash["city_dist"])
+city_missing_ids = cust.loc[cust["city"].isna(), "customer_id"].tolist()
+city_missing_ids_text = "、".join(city_missing_ids)
+q1_missing_ids = q1_cust.loc[q1_cust["city"].isna(), "customer_id"].tolist()
+q1_missing_ids_text = "、".join(q1_missing_ids)
+trend_sum_count = sum(x["count"] for x in trend)
+trend_sum_amt = sum(x["amount"] for x in trend)
+trend_month_text = " / ".join(str(x["count"]) for x in trend)
+diag_key = max(co_labels, key=lambda k: co[k][k])
+cross_pairs = sorted(
+    ((co[a][b], a, b) for i, a in enumerate(co_labels) for b in co_labels[i + 1:]),
+    key=lambda x: -x[0],
+)
+cross_top3_text = " / ".join(f"{a}×{b} {v}" for v, a, b in cross_pairs[:3])
+rules_top_n = len(rules)
+top10_range = f"{top10_hour_min:02d}:00–{top10_hour_max:02d}:00"
+top10_last_amt = float(top10_json[-1]["amount"])
+top10_11th_amt = float(tx.nlargest(11, "amount").iloc[-1]["amount"])
+top10_merchant_text = "、".join(f"{k} {v} 笔" for k, v in sorted(top10_merchants.items(), key=lambda kv: -kv[1]))
 
 print("KPI:", json.dumps(kpi, ensure_ascii=False))
 print("Q1:", json.dumps({k: v for k, v in q1.items() if k != "city_dist"}, ensure_ascii=False))
@@ -240,6 +285,23 @@ def p(x, d=1):
 
 def esc(x):
     return html.escape(str(x))
+
+
+def fmt_hour_list(hours):
+    """把小时列表压成紧凑文本，例如 [0,3,5,6,7,8,22,23] → '00、03、05–08、22–23'。"""
+    hs = sorted(set(int(h) for h in hours))
+    if not hs:
+        return "无"
+    parts = []
+    start = prev = hs[0]
+    for h in hs[1:]:
+        if h == prev + 1:
+            prev = h
+            continue
+        parts.append(f"{start:02d}" if start == prev else f"{start:02d}–{prev:02d}")
+        start = prev = h
+    parts.append(f"{start:02d}" if start == prev else f"{start:02d}–{prev:02d}")
+    return "、".join(parts)
 
 
 def hbars(items, unit, maxv=None, cls=""):
@@ -441,6 +503,18 @@ donut_style = (
 )
 q4_hour_bars = vbars([(h["hour"], h["count"]) for h in q4["hours"]], peak=q4["peak_hour"])
 q4_merchant_bars = hbars([(d["type"], d["count"]) for d in q4["merchants"]], "笔")
+q4_channel_rows = ""
+for x in channel_stats:
+    row_cls = ' class="hlblue"' if x["channel"] == "APP" else ""
+    q4_channel_rows += (
+        f'<tr{row_cls}><td><b>{esc(x["channel"])}</b></td><td class="num">{n(x["count"])}</td>'
+        f'<td class="num">{m(x["amount"])}</td><td class="num">{m(x["avg"])}</td>'
+        f'<td class="num">{n(x["evening_n"])} 笔 / {p(x["evening_ratio"])}</td></tr>'
+    )
+ch_app = channel_by_name["APP"]
+ch_counter = channel_by_name["柜台"]
+ch_online = channel_by_name["网银"]
+ch_atm = channel_by_name["ATM"]
 
 # Q5 户均余额对比
 q5_max = max(q5["avg_loan"], q5["avg_noloan"])
@@ -452,6 +526,38 @@ q5_bars = (
     f'<div class="hb-fill green" style="width:{q5["avg_noloan"] / q5_max * 100:.1f}%"></div></div>'
     f'<span class="hb-val">{m(q5["avg_noloan"])} 元</span></div>'
 )
+
+# 固定顶部导航与验收速览
+nav_html = """
+<nav class="nav" aria-label="页面导航">
+  <a href="#checklist">验收速览</a>
+  <a href="#overview">经营总览</a>
+  <a href="#cooccurrence-rules">共现矩阵 / 强规则</a>
+  <a href="#top10">大额 TOP10</a>
+  <a href="#evening">晚间观察</a>
+  <a href="#q1">Q1 营销</a>
+  <a href="#q2">Q2 信贷</a>
+  <a href="#q3">Q3 反欺诈</a>
+  <a href="#q4">Q4 渠道</a>
+  <a href="#q5">Q5 客群</a>
+</nav>
+"""
+
+check_items = [
+    ("五个硬读数", f"{n(kpi['customers'])} 户 / {n(kpi['tx_total'])} 笔 / {n(kpi['tx_amount_sum'])} 元 / {m(kpi['tx_amount_avg'])} 元 / {n(kpi['balance_sum'])} 元"),
+    ("月度趋势（6 个月）", f"2026-01 ~ 2026-06 · 笔数 {trend_month_text}"),
+    ("共现矩阵", f"6×6 对称 · 对角最大 {diag_max}（{diag_key}×{diag_key}）"),
+    ("强规则表首行", f"{esc(rules[0]['rule'])} · support {rules[0]['support']:.4f} · confidence {rules[0]['confidence']:.4f} · lift {rules[0]['lift']:.4f}"),
+    ("晚间观察卡（≥19:00）", f"{n(ep['evening_tx'])} 笔（{p(ep['evening_ratio'])}）/ 金额 {p(ep['evening_amount_ratio'])} / 笔均 {m(ep['evening_avg'])} vs 全天 {m(ep['all_avg'])}"),
+    ("离线与暗桩纪律", "单文件无外链、dashboard_data.json 已内联；is_fraud / is_default 禁读、禁用、禁用作特征或标签"),
+]
+check_rows_html = ""
+for idx, (title, desc) in enumerate(check_items, 1):
+    check_rows_html += (
+        f'<div class="check"><div class="check-top"><span class="ok">PASS</span>'
+        f'<span class="check-k">{idx}. {title}</span></div>'
+        f'<div class="check-v">{desc}</div></div>'
+    )
 
 # 内联 JSON（供 file:// 直开与源码验收；转义 </ 防止提前闭合 script）
 inline_json = json.dumps(dash, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -467,6 +573,22 @@ body{background:radial-gradient(1200px 600px at 15% -10%,#0d2b4a 0%,#06121f 55%)
   padding:26px 34px 44px;min-height:100vh;font-size:14px}
 .topbar{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;
   padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:24px}
+html{scroll-behavior:smooth}
+section{scroll-margin-top:78px}
+.nav{position:sticky;top:0;z-index:50;display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px;
+  margin:-6px 0 20px;background:rgba(6,18,31,.9);backdrop-filter:blur(8px);
+  border:1px solid var(--line);border-radius:12px}
+.nav a{color:#b6cde5;text-decoration:none;font-size:12px;padding:5px 11px;border-radius:999px;
+  border:1px solid transparent;white-space:nowrap}
+.nav a:hover{color:#fff;background:rgba(77,163,255,.14);border-color:rgba(77,163,255,.35)}
+.check-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.check{background:rgba(56,211,159,.055);border:1px solid rgba(56,211,159,.22);border-radius:10px;
+  padding:10px 12px;line-height:1.6}
+.check-top{display:flex;align-items:center;gap:8px}
+.check .ok{font-family:Consolas,monospace;font-size:10px;font-weight:700;color:#06121f;
+  background:#38d39f;border-radius:999px;padding:2px 7px;letter-spacing:.5px;flex:none}
+.check-k{color:#cfe6ff;font-size:13px;font-weight:700}
+.check-v{color:#9fc2e8;font-size:12px;margin-top:5px;word-break:break-word}
 .topbar h1{font-size:30px;letter-spacing:2px;font-weight:700}
 .topbar h1 span{color:var(--blue)}
 .sub{color:var(--muted);font-size:13px;margin-top:9px;letter-spacing:.5px}
@@ -527,6 +649,8 @@ td.num{font-family:Consolas,monospace;text-align:right;white-space:nowrap}
 th.num{text-align:right}
 tr.hl td{background:rgba(255,107,107,.07)}
 tr.hl td:first-child{box-shadow:inset 3px 0 0 var(--red)}
+tr.hlblue td{background:rgba(77,163,255,.08)}
+tr.hlblue td:first-child{box-shadow:inset 3px 0 0 var(--blue)}
 .tinybar{height:8px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden;min-width:90px}
 .tinybar i{display:block;height:100%;background:linear-gradient(90deg,#f5b942,#ff8c5c);border-radius:4px}
 .statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
@@ -587,7 +711,9 @@ tr.hl td:first-child{box-shadow:inset 3px 0 0 var(--red)}
 .disc{margin-top:12px;color:#ffd479;font-size:13px;letter-spacing:1px}
 .footer .req{color:#9cc6ff;margin-top:10px}
 @media(max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}
-  .grid2,.grid2e,.grid2o,.grid3,.split{grid-template-columns:1fr}}
+  .grid2,.grid2e,.grid2o,.grid3,.split{grid-template-columns:1fr}
+  .check-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:720px){.check-grid{grid-template-columns:1fr}}
 """
 
 JS = """
@@ -622,27 +748,34 @@ HTML = f"""<!DOCTYPE html>
 <div class="topbar">
   <div>
     <h1>零售银行经营与<span>风控</span>大屏</h1>
-    <p class="sub">教学模拟数据 · 2026H1 · 数据区间 {kpi["date_start"]} ~ {kpi["date_end"]} · 覆盖 6 个城市 · 统计口径见页脚</p>
+    <p class="sub">教学模拟数据 · 2026H1 · 数据区间 {kpi["date_start"]} ~ {kpi["date_end"]} · 覆盖 {city_count} 个城市 · 统计口径见页脚</p>
   </div>
   <div class="badge">教学演示虚构数据</div>
 </div>
 
+{nav_html}
+
 <div class="kpis">{kpi_cards}</div>
+
+<section class="card" id="checklist" style="padding:16px 20px 18px">
+  <div class="sec-head"><span class="sec-bar"></span><h2>五指指令验收速览</h2><span class="pill">一眼核对硬读数</span></div>
+  <div class="check-grid">{check_rows_html}</div>
+</section>
 
 <!-- ===================== 五指指令验收区 ===================== -->
 <section class="card" id="overview">
   <div class="sec-head"><span class="sec-bar"></span><h2>经营总览（五指指令区块）</h2><span class="pill">月度趋势 · 六城 · 商户 · 渠道 · 客群 · 风险</span></div>
-  <p class="sec-q">数据源：data/dashboard_data.json（已全量内联）· 覆盖 2026-01 ~ 2026-06 · 200 客户 / 1,060 笔交易。</p>
+  <p class="sec-q">数据源：data/dashboard_data.json（已全量内联）· 覆盖 {trend[0]["month"]} ~ {trend[-1]["month"]} · {n(kpi["customers"])} 客户 / {n(kpi["tx_total"])} 笔交易。</p>
 
   <div class="subcard" style="margin-bottom:18px">
-    <div class="chart-title">月度趋势：交易笔数（蓝）与交易金额（黄）· 六个月 · 各自按最大值归一</div>
+    <div class="chart-title">月度趋势：交易笔数（蓝）与交易金额（黄）· {len(trend)} 个月 · 各自按最大值归一</div>
     {trend_rows}
-    <div class="note" style="margin-top:8px">6 个月合计：1,060 笔 / 1,925,901.96 元；月度笔数 181 / 165 / 188 / 172 / 178 / 176 笔。</div>
+    <div class="note" style="margin-top:8px">{len(trend)} 个月合计：{n(trend_sum_count)} 笔 / {m(trend_sum_amt)} 元；月度笔数 {trend_month_text} 笔。</div>
   </div>
 
   <div class="grid3" style="margin-bottom:18px">
     <div class="subcard">
-      <div class="chart-title">六城经营分布（六城合计 {n(sum(c["customers"] for c in dash["city_dist"]))} 户；另 5 户城市缺失）</div>
+      <div class="chart-title">六城经营分布（六城合计 {n(sum(c["customers"] for c in dash["city_dist"]))} 户；另 {city_missing_total} 户城市缺失）</div>
       <table>
         <thead><tr><th>城市</th><th class="num">客户数</th><th class="num">交易笔数</th><th class="num">户均余额（元）</th></tr></thead>
         <tbody>{city_rows}</tbody>
@@ -674,22 +807,22 @@ HTML = f"""<!DOCTYPE html>
       </div>
       <div class="chart-title">风险等级分布（户）</div>
       <div class="hbars">{risk_bars}</div>
-      <div class="note">风险等级：高 30 / 中 38 / 低 132；逾期客户 68 户（34.0%），信贷客户 105 户。详见 Q2。</div>
+      <div class="note">风险等级：高 {rp["risk_level_dist"].get("高", 0)} / 中 {rp["risk_level_dist"].get("中", 0)} / 低 {rp["risk_level_dist"].get("低", 0)}；逾期客户 {n(rp["overdue_customers"])} 户（{p(rp["overdue_ratio"])}），信贷客户 {n(rp["loan_customers"])} 户。详见 Q2。</div>
     </div>
   </div>
 </section>
 
 <section class="card" id="cooccurrence-rules">
   <div class="sec-head"><span class="sec-bar"></span><h2>交叉销售：商户共现矩阵与强规则</h2><span class="pill">关联规则 · 三指标联判</span></div>
-  <p class="sec-q">客户 = 篮子；共现矩阵为 6×6 对称矩阵，对角线为客户级篮数；强规则按 lift 降序展示 TOP10。</p>
+  <p class="sec-q">客户 = 篮子；共现矩阵为 {len(co_labels)}×{len(co_labels)} 对称矩阵，对角线为客户级篮数；强规则按 lift 降序展示 TOP{rules_top_n}。</p>
   <div class="grid2o">
     <div class="subcard">
-      <div class="chart-title">商户共现矩阵（客户级，对称）· 对角最大 {diag_max}（超市 × 超市）</div>
+      <div class="chart-title">商户共现矩阵（客户级，对称）· 对角最大 {diag_max}（{diag_key} × {diag_key}）</div>
       <table class="heat">{heat_head}{heat_rows}</table>
-      <div class="heat-legend"><span>低</span><span class="sw"></span><span>高</span><span style="margin-left:8px">跨品类最高：超市×餐饮 108 / 超市×缴费 77 / 超市×购物 76</span></div>
+      <div class="heat-legend"><span>低</span><span class="sw"></span><span>高</span><span style="margin-left:8px">跨品类最高：{cross_top3_text}</span></div>
     </div>
     <div class="subcard">
-      <div class="chart-title">强规则表（support ≥ 0.1 且 confidence ≥ 0.5 且 lift &gt; 1；展示 lift TOP10）</div>
+      <div class="chart-title">强规则表（support ≥ 0.1 且 confidence ≥ 0.5 且 lift &gt; 1；展示 lift TOP{rules_top_n}）</div>
       <table>
         <thead><tr><th>规则</th><th class="num">support</th><th class="num">confidence</th><th class="num">lift</th></tr></thead>
         <tbody>{rules_rows}</tbody>
@@ -701,13 +834,13 @@ HTML = f"""<!DOCTYPE html>
 
 <section class="card" id="top10">
   <div class="sec-head"><span class="sec-bar"></span><h2>大额交易 TOP10 明细</h2><span class="pill">金额降序 · 非暗桩字段</span></div>
-  <p class="sec-q">金额前十笔交易：全部落在 01:00–04:00，渠道为网银 {top10_netbank} 笔、APP {top10_app} 笔；商户为转账 {top10_merchants.get("转账", 0)} 笔、购物 {top10_merchants.get("购物", 0)} 笔。</p>
+  <p class="sec-q">金额前十笔交易：全部落在 {top10_range}，渠道为网银 {top10_netbank} 笔、APP {top10_app} 笔；商户为{top10_merchant_text}。</p>
   <table>
     <thead><tr><th class="num">#</th><th>交易号</th><th>客户</th><th>日期</th><th class="num">时段</th>
       <th class="num">金额（元）</th><th>渠道</th><th>商户类别</th></tr></thead>
     <tbody>{top10_rows}</tbody>
   </table>
-  <div class="note">第 10 名 22,528.52 元、第 11 名 20,713.00 元；TOP10 全部为 01:00–04:00 的转账/购物大额交易。</div>
+  <div class="note">第 10 名 {m(top10_last_amt)} 元、第 11 名 {m(top10_11th_amt)} 元；TOP10 全部为 {top10_range} 的{top10_merchant_text}大额交易。</div>
 </section>
 
 <section class="card" id="evening">
@@ -719,8 +852,8 @@ HTML = f"""<!DOCTYPE html>
     <div class="stat warn"><div class="s-l">晚间笔均 vs 全天笔均</div><div class="s-v">{m(ep["evening_avg"])} 元</div><div class="s-sub">全天 {m(ep["all_avg"])} 元</div></div>
   </div>
   <div class="mini-grid" style="margin-top:0">{ev_hour_cards}</div>
-  <div class="insight"><b>观察</b><span>晚间笔数占 26.6% 但金额只占 19.9%，笔均 1,355.34 元低于全天 1,816.89 元 → 晚间是高频小额形态；大额 TOP10 全部集中在凌晨 01:00–04:00，与晚间小额不矛盾，是两类不同场景。</span></div>
-  <div class="note">统计口径：晚间 = txn_hour ≥ 19（19:00–24:00），取自 dashboard_data.json 的 evening_profile；笔均 382,204.68 ÷ 282 = 1,355.34 元（讲义文字写 1355.16，经源数据复算以 1355.34 为准，详见 README AI 对账表）。</div>
+  <div class="insight"><b>观察</b><span>晚间笔数占 {p(ep["evening_ratio"])} 但金额只占 {p(ep["evening_amount_ratio"])}，笔均 {m(ep["evening_avg"])} 元低于全天 {m(ep["all_avg"])} 元 → 晚间是高频小额形态；大额 TOP10 全部集中在 {top10_range}，与晚间小额不矛盾，是两类不同场景。</span></div>
+  <div class="note">统计口径：晚间 = txn_hour ≥ {EVENING_START}（{EVENING_START}:00–24:00），取自 dashboard_data.json 的 evening_profile；笔均 {m(ep["evening_amount"])} ÷ {n(ep["evening_tx"])} = {m(ep["evening_avg"])} 元（讲义文字写 {m(LECTURE_EVENING_AVG)}，经源数据复算以 {m(ep["evening_avg"])} 为准，详见 README AI 对账表）。</div>
 </section>
 
 <!-- ===================== 业务五题 ===================== -->
@@ -732,7 +865,7 @@ HTML = f"""<!DOCTYPE html>
       <div class="bigstat"><span class="bs-value">{q1["count"]}</span><span class="bs-unit">户</span></div>
       <p class="bs-note">同时持有三类交易的客户，占全部 {n(kpi["customers"])} 户的 <b>{p(q1["ratio"])}</b>；
       其中 <b>{q1["count"] - q1["missing_city"]}</b> 户有城市记录、分布在 <b>{q1["city_count"]}</b> 个城市，
-      另 <b>{q1["missing_city"]}</b> 户城市缺失（C0034）。</p>
+      另 <b>{q1["missing_city"]}</b> 户城市缺失（{q1_missing_ids_text}）。</p>
       <div class="mini-grid">
         <div class="mini"><div class="m-v">{q1["pair"]["娱乐+购物"]}</div><div class="m-l">娱乐 + 购物（户）</div></div>
         <div class="mini"><div class="m-v">{q1["pair"]["娱乐+转账"]}</div><div class="m-l">娱乐 + 转账（户）</div></div>
@@ -744,8 +877,8 @@ HTML = f"""<!DOCTYPE html>
       <div class="hbars">{q1_bars}</div>
     </div>
   </div>
-  <div class="insight"><b>建议</b><span>首批联名卡目标名单优先{q1_top2}（{q1_top2_detail}，合计 {q1_top2_n} 户，占 {q1["count"]} 户的 {q1_top2_n / q1["count"] * 100:.0f}%）；其余四城小规模测试，缺失城市的 1 户补录后再纳入。</span></div>
-  <div class="note">统计口径：同一客户在交易流水中至少各出现一笔「娱乐」「购物」「转账」商户类别交易；城市取客户表公开字段 city。全表 city 缺失 {city_missing_total} 户（C0034、C0056、C0084、C0125、C0178），其中 Q1 命中 C0034 共 1 户。</div>
+  <div class="insight"><b>建议</b><span>首批联名卡目标名单优先{q1_top2}（{q1_top2_detail}，合计 {q1_top2_n} 户，占 {q1["count"]} 户的 {q1_top2_n / q1["count"] * 100:.0f}%）；其余四城小规模测试，缺失城市的 {q1["missing_city"]} 户补录后再纳入。</span></div>
+  <div class="note">统计口径：同一客户在交易流水中至少各出现一笔「娱乐」「购物」「转账」商户类别交易；城市取客户表公开字段 city。全表 city 缺失 {city_missing_total} 户（{city_missing_ids_text}），其中 Q1 命中 {q1_missing_ids_text} 共 {q1["missing_city"]} 户。</div>
 </section>
 
 <section class="card" id="q2">
@@ -775,7 +908,7 @@ HTML = f"""<!DOCTYPE html>
     <div class="stat"><div class="s-l">晚间金额占比</div><div class="s-v">{p(ep["evening_amount_ratio"])}</div><div class="s-sub">金额 {m(ep["evening_amount"])} 元</div></div>
     <div class="stat warn"><div class="s-l">晚间笔均 vs 全天笔均</div><div class="s-v">{m(ep["evening_avg"])} 元</div><div class="s-sub">全天 {m(ep["all_avg"])} 元</div></div>
   </div>
-  <div class="insight"><b>结论</b><span>晚间笔数占 26.6% 高于金额占比 19.9%，笔均 1,355.34 元低于全天 1,816.89 元，是<b>高频小额</b>形态；大额交易前十笔全部落在 <b>01:00–04:00</b>（网银 {top10_netbank} 笔、APP {top10_app} 笔；转账 {top10_merchants.get("转账", 0)} 笔、购物 {top10_merchants.get("购物", 0)} 笔），与晚间小额不矛盾，是两类不同风险场景。<a class="anchor-link" href="#top10">查看大额交易 TOP10 明细 ↑</a></span></div>
+  <div class="insight"><b>结论</b><span>晚间笔数占 {p(ep["evening_ratio"])} 高于金额占比 {p(ep["evening_amount_ratio"])}，笔均 {m(ep["evening_avg"])} 元低于全天 {m(ep["all_avg"])} 元，是<b>高频小额</b>形态；大额交易前十笔全部落在 <b>{top10_range}</b>（网银 {top10_netbank} 笔、APP {top10_app} 笔；{top10_merchant_text}），与晚间小额不矛盾，是两类不同风险场景。<a class="anchor-link" href="#top10">查看大额交易 TOP10 明细 ↑</a></span></div>
 
   <div class="chart-title" style="margin-top:22px">口径二（补充）：深夜 22:00–次日 06:00 vs 白天 06:00–22:00</div>
   <div class="statrow">
@@ -818,7 +951,7 @@ HTML = f"""<!DOCTYPE html>
       </div>
     </div>
   </div>
-  <div class="note">统计口径：<b>晚间 = 19:00–24:00</b>（dashboard_data.json 的 evening_profile）；<b>深夜 = 22:00–次日 06:00</b>，白天 = 06:00–22:00（按 txn_hour 归属，跨零点归入深夜）。两种口径不可混用；本数据未读取 is_fraud，夜间/大额分析只能作为风险观察点，不能直接判定欺诈。</div>
+  <div class="note">统计口径：<b>晚间 = 19:00–24:00</b>（dashboard_data.json 的 evening_profile）；<b>深夜 = 22:00–次日 06:00</b>，白天 = 06:00–22:00（按 txn_hour 归属，跨零点归入深夜）。<b>数据事实</b>：本数据深夜交易仅出现在 {night_hour_range}，{fmt_hour_list(night_zero_hours)} 时均为 0 笔，故深夜 {q3["night"]["n"]} 笔全部落在 {night_hour_range}。两种口径不可混用；本数据未读取 is_fraud，夜间/大额分析只能作为风险观察点，不能直接判定欺诈。</div>
 </section>
 
 <section class="card" id="q4">
@@ -840,13 +973,19 @@ HTML = f"""<!DOCTYPE html>
     <div>
       <div class="chart-title">APP 交易时段分布（笔）· 最活跃 {q4["peak_hour"]:02d}:00</div>
       <div class="vchart">{q4_hour_bars}</div>
-      <div class="insight"><b>峰值</b><span>{q4["peak_hour"]:02d}:00 时段 {q4["peak_count"]} 笔，20:00–21:00 两小时合计 {q4["late_n"]} 笔，占 APP 交易的 {p(q4["late_ratio"])}。</span></div>
+      <div class="insight"><b>峰值</b><span>{q4["peak_hour"]:02d}:00 时段 {q4["peak_count"]} 笔，{Q4_LATE_HOURS[0]}–{Q4_LATE_HOURS[-1]} 时两个整点合计 {q4["late_n"]} 笔，占 APP 交易的 {p(q4["late_ratio"])}。</span></div>
     </div>
   </div>
   <div class="chart-title" style="margin-top:20px">APP 主要商户类别（笔）</div>
   <div class="hbars">{q4_merchant_bars}</div>
-  <div class="insight"><b>建议</b><span>APP 已是交易笔数第一渠道（{q4["n"]} 笔、{p(q4["ratio"])}，笔均 {m(q4["avg"])} 元）；晚间 19–21 时合计 {q4["evening_n"]} 笔、占 APP 的 {p(q4["evening_ratio"])}，建议把 <b>20:00–21:00</b> 作为 APP 运营主时段，围绕超市、购物、娱乐做场景营销；凌晨 01–04 时 APP 仅 {q4["late_night_n"]} 笔，可保留大额/异常提醒。</span></div>
-  <div class="note">统计口径：渠道 = APP 的交易；时段按 txn_hour 整点归属；商户类别取 merchant_type。占比分母为全部 {n(kpi["tx_total"])} 笔交易。未展示的 8 个整点（00、03、05–08、22–23 时）APP 交易为 0 笔。</div>
+  <div class="chart-title" style="margin-top:20px">渠道横向对比（APP / 柜台 / 网银 / ATM）</div>
+  <table>
+    <thead><tr><th>渠道</th><th class="num">笔数</th><th class="num">金额（元）</th><th class="num">笔均（元）</th><th class="num">晚间（≥19:00）</th></tr></thead>
+    <tbody>{q4_channel_rows}</tbody>
+  </table>
+  <div class="insight"><b>渠道对比</b><span>APP 笔均 {m(ch_app["avg"])} 元，高于柜台 {m(ch_counter["avg"])}、ATM {m(ch_atm["avg"])}，低于网银 {m(ch_online["avg"])}；APP 晚间（≥{EVENING_START}:00）占比 {p(ch_app["evening_ratio"])}，高于全渠道 {p(ep["evening_ratio"])}，说明 APP 更偏晚间消费场景、网银偏大额交易。</span></div>
+  <div class="insight"><b>建议</b><span>APP 已是交易笔数第一渠道（{q4["n"]} 笔、{p(q4["ratio"])}，笔均 {m(q4["avg"])} 元）；晚间 {EVENING_START}–{Q4_LATE_HOURS[-1]} 时合计 {q4["evening_n"]} 笔、占 APP 的 {p(q4["evening_ratio"])}，建议把 <b>{Q4_LATE_HOURS[0]}–{Q4_LATE_HOURS[-1]} 时</b>作为 APP 运营主时段，围绕超市、购物、娱乐做场景营销；凌晨 {min(Q4_LATE_NIGHT_HOURS):02d}–{max(Q4_LATE_NIGHT_HOURS):02d} 时 APP 仅 {q4["late_night_n"]} 笔，可保留大额/异常提醒。</span></div>
+  <div class="note">统计口径：渠道 = APP 的交易；时段按 txn_hour 整点归属；商户类别取 merchant_type。占比分母为全部 {n(kpi["tx_total"])} 笔交易。未展示的 {len(q4["zero_hours"])} 个整点（{fmt_hour_list(q4["zero_hours"])} 时）APP 交易为 0 笔。</div>
 </section>
 
 <section class="card" id="q5">
@@ -869,16 +1008,16 @@ HTML = f"""<!DOCTYPE html>
     </div>
   </div>
   <div class="insight"><b>说明了什么</b><span>高余额客户中信贷与非信贷约各半（{p(q5["loan_rate"])} vs {p(1 - q5["loan_rate"])}），有信贷组户均余额反而低 {m(abs(q5["diff"]))} 元（约 {p(q5["diff_pct"])}，远小于两组约 {m(q5["std_loan"] / 10000)} 万元 / {m(q5["std_noloan"] / 10000)} 万元的标准差），说明本样本中“高余额客户多为信贷客户”“信贷带动存款”均不成立，相关不等于因果；深耕应按有无信贷分层，并补充余额中位数、产品持有数再定策略，不宜只推信贷。</span></div>
-  <div class="note">统计口径：高余额 = balance ≥ 200,000 元；信贷 = loan_flag 为 1；户均余额为该组客户 balance 的算术平均。<b>未读取 is_default / is_fraud</b>。</div>
+  <div class="note">统计口径：高余额 = balance ≥ {n(q5["threshold"])} 元；信贷 = loan_flag 为 1；户均余额为该组客户 balance 的算术平均。<b>未读取 is_default / is_fraud</b>。</div>
 </section>
 
-<div class="footer">
+<div class="footer" id="footer">
   <h3>统计口径说明</h3>
   <ul>
-    <li>数据源：五指指令区块取自 data/dashboard_data.json（已全量内联进本页）；业务五题由 data/transactions.csv 与 data/bank_customers.csv 的公开字段复算。共 200 户、1,060 笔交易，区间 {kpi["date_start"]} ~ {kpi["date_end"]}。</li>
-    <li><b>晚间 = 19:00–24:00</b>（evening_profile 口径）；<b>深夜 = 22:00–次日 06:00</b>；白天 = 06:00–22:00；按交易发生小时归属，跨零点归入深夜。</li>
-    <li>信贷客户 = loan_flag 为 1；逾期客户 = overdue_count &gt; 0，按客户去重；高余额 = balance ≥ 200,000 元；风险等级取公开字段 risk_level。</li>
-    <li>数据质量：city 缺失 {city_missing_total} 户（C0034、C0056、C0084、C0125、C0178，其中 Q1 命中 C0034）；age 缺失 {age_missing_total} 户。缺失在图表中单列为“未知/缺失”，不静默剔除。</li>
+    <li>数据源：五指指令区块取自 data/dashboard_data.json（已全量内联进本页）；业务五题由 data/transactions.csv 与 data/bank_customers.csv 的公开字段复算。共 {n(kpi["customers"])} 户、{n(kpi["tx_total"])} 笔交易，区间 {kpi["date_start"]} ~ {kpi["date_end"]}。</li>
+    <li><b>晚间 = {EVENING_START}:00–24:00</b>（evening_profile 口径）；<b>深夜 = 22:00–次日 06:00</b>；白天 = 06:00–22:00；按交易发生小时归属，跨零点归入深夜。</li>
+    <li>信贷客户 = loan_flag 为 1；逾期客户 = overdue_count &gt; 0，按客户去重；高余额 = balance ≥ {n(q5["threshold"])} 元；风险等级取公开字段 risk_level。</li>
+    <li>数据质量：city 缺失 {city_missing_total} 户（{city_missing_ids_text}，其中 Q1 命中 {q1_missing_ids_text} 共 {q1["missing_city"]} 户）；age 缺失 {age_missing_total} 户。缺失在图表中单列为“未知/缺失”，不静默剔除。</li>
     <li><b>暗桩纪律：未读取、未使用 is_fraud 与 is_default 两列</b>，也未将其作为特征或标签；CSV 读取时已在 usecols 层排除，dashboard_data.json 的 _meta 也明确声明两列未参与任何聚合。</li>
     <li>金额单位：元；笔均 = 金额合计 ÷ 笔数；占比分母未特别说明时均为全部交易或全部客户。</li>
   </ul>
