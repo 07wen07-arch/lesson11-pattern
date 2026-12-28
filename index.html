@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>零售经营与风控大屏 · 教学演示</title>
+<title>零售银行经营与风控大屏 · 教学模拟数据 · 2026H1</title>
 <style>
 :root{
   --bg:#06121f;--panel:#0b1e33;--line:#17395e;--text:#e8f2ff;--muted:#8aa9c9;
@@ -43,6 +43,9 @@ body{background:radial-gradient(1200px 600px at 15% -10%,#0d2b4a 0%,#06121f 55%)
 .sec-q{color:var(--muted);font-size:13px;margin:8px 0 18px 14px;line-height:1.6}
 .grid2{display:grid;grid-template-columns:.9fr 1.25fr;gap:26px;align-items:start}
 .grid2e{display:grid;grid-template-columns:1.1fr .9fr;gap:26px;align-items:start}
+.grid2o{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+.subcard{background:rgba(255,255,255,.022);border:1px solid rgba(23,57,94,.8);border-radius:12px;padding:16px 16px 14px}
 .chart-title{color:#a9c4e0;font-size:13px;margin-bottom:12px;letter-spacing:.5px}
 .bigstat{display:flex;align-items:baseline;gap:8px}
 .bigstat .bs-value{font-family:Consolas,monospace;font-size:52px;font-weight:700;color:#6fb7ff;line-height:1;
@@ -55,14 +58,16 @@ body{background:radial-gradient(1200px 600px at 15% -10%,#0d2b4a 0%,#06121f 55%)
 .mini .m-v{font-family:Consolas,monospace;font-size:20px;font-weight:700;color:#8fc8ff}
 .mini .m-l{color:var(--muted);font-size:11px;margin-top:5px}
 .hbars{display:flex;flex-direction:column;gap:11px}
-.hbar{display:grid;grid-template-columns:64px 1fr 78px;align-items:center;gap:10px}
-.hb-label{color:#b6cde5;font-size:12px;text-align:right}
+.hbar{display:grid;grid-template-columns:72px 1fr 84px;align-items:center;gap:10px}
+.hbar.wide{grid-template-columns:56px 1fr 138px}
+.hb-label{color:#b6cde5;font-size:12px;text-align:right;white-space:nowrap}
 .hb-track{height:14px;background:rgba(77,163,255,.08);border-radius:7px;overflow:hidden}
 .hb-fill{height:100%;border-radius:7px;background:linear-gradient(90deg,#2f7cf6,#4da3ff)}
 .hb-fill.amber{background:linear-gradient(90deg,#c98a1c,#f5b942)}
 .hb-fill.green{background:linear-gradient(90deg,#1a9c74,#38d39f)}
 .hb-fill.violet{background:linear-gradient(90deg,#6a4bc4,#b48bff)}
-.hb-val{font-family:Consolas,monospace;color:#9fc2e8;font-size:12px;white-space:nowrap}
+.hb-fill.gray{background:linear-gradient(90deg,#465a70,#7d95ad)}
+.hb-val{font-family:Consolas,monospace;color:#9fc2e8;font-size:12px;white-space:nowrap;text-align:right}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th{color:var(--muted);font-weight:600;text-align:left;padding:10px 9px;border-bottom:1px solid #1b4066;white-space:nowrap}
 td{padding:10px 9px;border-bottom:1px solid rgba(23,57,94,.55);color:#d9e8f8}
@@ -93,7 +98,7 @@ tr.hl td:first-child{box-shadow:inset 3px 0 0 var(--red)}
 .vx{font-size:10px;color:#7e9cbd;margin-top:7px;font-family:Consolas,monospace}
 .donut-wrap{display:flex;align-items:center;gap:22px}
 .donut{width:154px;height:154px;border-radius:50%;position:relative;flex:none}
-.donut::after{content:"";position:absolute;inset:19px;border-radius:50%;background:#0b1c30;
+.donut::after{content:"";position:absolute;inset:19px;border-radius:50%;background:#0c2036;
   box-shadow:0 0 0 1px rgba(77,163,255,.15) inset}
 .donut .d-hole{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
   justify-content:center;z-index:1}
@@ -104,51 +109,167 @@ tr.hl td:first-child{box-shadow:inset 3px 0 0 var(--red)}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 .insight{display:flex;gap:10px;align-items:flex-start;margin-top:16px;color:#cfe6ff;font-size:13px;line-height:1.7}
 .insight b{color:#ffd479;white-space:nowrap}
+.anchor-link{color:#6fb7ff;text-decoration:none;border-bottom:1px dashed rgba(111,183,255,.5);font-size:13px}
+.dual-row{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:center;margin-bottom:11px}
+.dual-month{font-family:Consolas,monospace;font-size:12px;color:#a9c4e0}
+.dual-bars{display:flex;flex-direction:column;gap:5px}
+.dual-line{display:flex;align-items:center;gap:9px}
+.dual-track{flex:1;height:11px;background:rgba(77,163,255,.08);border-radius:6px;overflow:hidden}
+.dual-fill{height:100%;border-radius:6px}
+.dual-fill.cnt{background:linear-gradient(90deg,#2f7cf6,#4da3ff)}
+.dual-fill.amt{background:linear-gradient(90deg,#c98a1c,#f5b942)}
+.dual-val{width:118px;font-family:Consolas,monospace;font-size:11.5px;color:#9fc2e8;text-align:right;white-space:nowrap}
+.heat{width:100%;border-collapse:separate;border-spacing:4px;table-layout:fixed}
+.heat th{text-align:center;color:var(--muted);font-weight:600;font-size:12px;padding:4px 0;border-bottom:none}
+.heat td{text-align:center;padding:10px 2px;border-radius:7px;font-family:Consolas,monospace;font-size:13px;
+  font-weight:700;border-bottom:none}
+.heat td.diag{box-shadow:0 0 0 1px rgba(245,185,66,.75) inset}
+.heat-legend{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--muted);font-size:11px}
+.heat-legend span.sw{width:34px;height:10px;border-radius:3px;display:inline-block;
+  background:linear-gradient(90deg,rgba(77,163,255,.08),rgba(77,163,255,.8))}
+.lift-badge{display:inline-block;min-width:66px;text-align:center;padding:3px 8px;border-radius:999px;
+  font-family:Consolas,monospace;font-weight:700}
 .footer{border-top:1px solid var(--line);margin-top:28px;padding-top:18px;color:#7e9cbd;font-size:12px;line-height:1.9}
 .footer h3{color:#a9c4e0;font-size:14px;margin-bottom:8px}
 .footer ul{margin-left:18px}
 .disc{margin-top:12px;color:#ffd479;font-size:13px;letter-spacing:1px}
+.footer .req{color:#9cc6ff;margin-top:10px}
 @media(max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}
-  .grid2,.grid2e,.split{grid-template-columns:1fr}}
+  .grid2,.grid2e,.grid2o,.grid3,.split{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 
 <div class="topbar">
   <div>
-    <h1>零售经营与<span>风控</span>大屏</h1>
-    <p class="sub">数据区间 2026-01-01 ~ 2026-06-28 · 覆盖 6 个城市 · 统计口径见页脚</p>
+    <h1>零售银行经营与<span>风控</span>大屏</h1>
+    <p class="sub">教学模拟数据 · 2026H1 · 数据区间 2026-01-01 ~ 2026-06-28 · 覆盖 6 个城市 · 统计口径见页脚</p>
   </div>
   <div class="badge">教学演示虚构数据</div>
 </div>
 
 <div class="kpis">
-  <div class="kpi"><div class="k-label">客户数</div>
-    <div class="k-value">200<span class="k-unit">户</span></div>
+  <div class="kpi"><div class="k-label">客户总数</div>
+    <div class="k-value" data-kpi="customers">200<span class="k-unit">户</span></div>
     <div class="k-note">去重客户编号</div></div>
-  <div class="kpi"><div class="k-label">交易笔数</div>
-    <div class="k-value">1,060<span class="k-unit">笔</span></div>
+  <div class="kpi"><div class="k-label">交易总笔数</div>
+    <div class="k-value" data-kpi="tx_total">1,060<span class="k-unit">笔</span></div>
     <div class="k-note">全部交易明细</div></div>
   <div class="kpi"><div class="k-label">交易总额</div>
-    <div class="k-value">1,925,902<span class="k-unit">元</span></div>
-    <div class="k-note">金额求和</div></div>
+    <div class="k-value" data-kpi="tx_amount_sum">1,925,902<span class="k-unit">元</span></div>
+    <div class="k-note">金额求和（1,925,901.96）</div></div>
   <div class="kpi"><div class="k-label">笔均金额</div>
-    <div class="k-value">1,816.89<span class="k-unit">元</span></div>
+    <div class="k-value" data-kpi="tx_amount_avg">1,816.89<span class="k-unit">元</span></div>
     <div class="k-note">交易总额 ÷ 交易笔数</div></div>
   <div class="kpi"><div class="k-label">余额池</div>
-    <div class="k-value">49,969,298<span class="k-unit">元</span></div>
+    <div class="k-value" data-kpi="balance_sum">49,969,298<span class="k-unit">元</span></div>
     <div class="k-note">200 户账户余额合计</div></div>
 </div>
 
-<!-- Q1 -->
-<section class="card">
-  <div class="sec-head"><span class="sec-bar"></span><h2>Q1 同时持有娱乐 / 购物 / 转账的客户</h2><span class="pill">营销机会</span></div>
-  <p class="sec-q">同时有娱乐、购物和转账记录的客户有多少，分布在哪些城市？</p>
+<!-- ===================== 五指指令验收区 ===================== -->
+<section class="card" id="overview">
+  <div class="sec-head"><span class="sec-bar"></span><h2>经营总览（五指指令区块）</h2><span class="pill">月度趋势 · 六城 · 商户 · 渠道 · 客群 · 风险</span></div>
+  <p class="sec-q">数据源：data/dashboard_data.json（已全量内联）· 覆盖 2026-01 ~ 2026-06 · 200 客户 / 1,060 笔交易。</p>
+
+  <div class="subcard" style="margin-bottom:18px">
+    <div class="chart-title">月度趋势：交易笔数（蓝）与交易金额（黄）· 六个月 · 各自按最大值归一</div>
+    <div class="dual-row"><span class="dual-month">2026-01</span><div class="dual-bars"><div class="dual-line"><div class="dual-track"><div class="dual-fill cnt" style="width:96.3%"></div></div><span class="dual-val">181 笔</span></div><div class="dual-line"><div class="dual-track"><div class="dual-fill amt" style="width:64.9%"></div></div><span class="dual-val">295,555.13 元</span></div></div></div><div class="dual-row"><span class="dual-month">2026-02</span><div class="dual-bars"><div class="dual-line"><div class="dual-track"><div class="dual-fill cnt" style="width:87.8%"></div></div><span class="dual-val">165 笔</span></div><div class="dual-line"><div class="dual-track"><div class="dual-fill amt" style="width:63.2%"></div></div><span class="dual-val">287,634.16 元</span></div></div></div><div class="dual-row"><span class="dual-month">2026-03</span><div class="dual-bars"><div class="dual-line"><div class="dual-track"><div class="dual-fill cnt" style="width:100.0%"></div></div><span class="dual-val">188 笔</span></div><div class="dual-line"><div class="dual-track"><div class="dual-fill amt" style="width:100.0%"></div></div><span class="dual-val">455,077.89 元</span></div></div></div><div class="dual-row"><span class="dual-month">2026-04</span><div class="dual-bars"><div class="dual-line"><div class="dual-track"><div class="dual-fill cnt" style="width:91.5%"></div></div><span class="dual-val">172 笔</span></div><div class="dual-line"><div class="dual-track"><div class="dual-fill amt" style="width:58.7%"></div></div><span class="dual-val">267,123.43 元</span></div></div></div><div class="dual-row"><span class="dual-month">2026-05</span><div class="dual-bars"><div class="dual-line"><div class="dual-track"><div class="dual-fill cnt" style="width:94.7%"></div></div><span class="dual-val">178 笔</span></div><div class="dual-line"><div class="dual-track"><div class="dual-fill amt" style="width:72.5%"></div></div><span class="dual-val">330,057.39 元</span></div></div></div><div class="dual-row"><span class="dual-month">2026-06</span><div class="dual-bars"><div class="dual-line"><div class="dual-track"><div class="dual-fill cnt" style="width:93.6%"></div></div><span class="dual-val">176 笔</span></div><div class="dual-line"><div class="dual-track"><div class="dual-fill amt" style="width:63.8%"></div></div><span class="dual-val">290,453.96 元</span></div></div></div>
+    <div class="note" style="margin-top:8px">6 个月合计：1,060 笔 / 1,925,901.96 元；月度笔数 181 / 165 / 188 / 172 / 178 / 176 笔。</div>
+  </div>
+
+  <div class="grid3" style="margin-bottom:18px">
+    <div class="subcard">
+      <div class="chart-title">六城经营分布（六城合计 195 户；另 5 户城市缺失）</div>
+      <table>
+        <thead><tr><th>城市</th><th class="num">客户数</th><th class="num">交易笔数</th><th class="num">户均余额（元）</th></tr></thead>
+        <tbody><tr><td>大理</td><td class="num">39</td><td class="num">199</td><td class="num">239,870.00</td></tr><tr><td>昭通</td><td class="num">32</td><td class="num">189</td><td class="num">276,855.00</td></tr><tr><td>玉溪</td><td class="num">32</td><td class="num">173</td><td class="num">272,736.00</td></tr><tr><td>曲靖</td><td class="num">32</td><td class="num">166</td><td class="num">257,862.00</td></tr><tr><td>昆明</td><td class="num">29</td><td class="num">159</td><td class="num">200,350.00</td></tr><tr><td>红河</td><td class="num">31</td><td class="num">147</td><td class="num">265,494.00</td></tr></tbody>
+      </table>
+    </div>
+    <div class="subcard">
+      <div class="chart-title">商户类别：笔数 / 金额（万元）</div>
+      <div class="hbars"><div class="hbar wide"><span class="hb-label">超市</span><div class="hb-track"><div class="hb-fill " style="width:100.0%"></div></div><span class="hb-val">301 笔 / 44.47 万</span></div><div class="hbar wide"><span class="hb-label">餐饮</span><div class="hb-track"><div class="hb-fill " style="width:76.1%"></div></div><span class="hb-val">229 笔 / 33.11 万</span></div><div class="hbar wide"><span class="hb-label">缴费</span><div class="hb-track"><div class="hb-fill " style="width:55.8%"></div></div><span class="hb-val">168 笔 / 22.30 万</span></div><div class="hbar wide"><span class="hb-label">购物</span><div class="hb-track"><div class="hb-fill " style="width:47.8%"></div></div><span class="hb-val">144 笔 / 35.95 万</span></div><div class="hbar wide"><span class="hb-label">娱乐</span><div class="hb-track"><div class="hb-fill " style="width:39.5%"></div></div><span class="hb-val">119 笔 / 16.34 万</span></div><div class="hbar wide"><span class="hb-label">转账</span><div class="hb-track"><div class="hb-fill " style="width:32.9%"></div></div><span class="hb-val">99 笔 / 40.42 万</span></div></div>
+    </div>
+    <div class="subcard">
+      <div class="chart-title">渠道分布：笔数 / 金额（万元）</div>
+      <div class="hbars"><div class="hbar wide"><span class="hb-label">APP</span><div class="hb-track"><div class="hb-fill " style="width:100.0%"></div></div><span class="hb-val">313 笔 / 57.75 万</span></div><div class="hbar wide"><span class="hb-label">柜台</span><div class="hb-track"><div class="hb-fill " style="width:84.3%"></div></div><span class="hb-val">264 笔 / 38.97 万</span></div><div class="hbar wide"><span class="hb-label">网银</span><div class="hb-track"><div class="hb-fill " style="width:80.8%"></div></div><span class="hb-val">253 笔 / 61.99 万</span></div><div class="hbar wide"><span class="hb-label">ATM</span><div class="hb-track"><div class="hb-fill " style="width:73.5%"></div></div><span class="hb-val">230 笔 / 33.89 万</span></div></div>
+    </div>
+  </div>
+
+  <div class="grid2o">
+    <div class="subcard">
+      <div class="chart-title">客群画像：年龄五档（人，年龄缺失 8 户）</div>
+      <div class="hbars"><div class="hbar"><span class="hb-label">≤25</span><div class="hb-track"><div class="hb-fill " style="width:52.5%"></div></div><span class="hb-val">31 人</span></div><div class="hbar"><span class="hb-label">26-35</span><div class="hb-track"><div class="hb-fill " style="width:66.1%"></div></div><span class="hb-val">39 人</span></div><div class="hbar"><span class="hb-label">36-45</span><div class="hb-track"><div class="hb-fill " style="width:44.1%"></div></div><span class="hb-val">26 人</span></div><div class="hbar"><span class="hb-label">46-55</span><div class="hb-track"><div class="hb-fill " style="width:62.7%"></div></div><span class="hb-val">37 人</span></div><div class="hbar"><span class="hb-label">56+</span><div class="hb-track"><div class="hb-fill " style="width:100.0%"></div></div><span class="hb-val">59 人</span></div></div>
+      <div class="chart-title" style="margin-top:16px">余额五档（户）</div>
+      <div class="hbars"><div class="hbar"><span class="hb-label">&lt;5万</span><div class="hb-track"><div class="hb-fill " style="width:22.2%"></div></div><span class="hb-val">26 户</span></div><div class="hbar"><span class="hb-label">5-10万</span><div class="hb-track"><div class="hb-fill " style="width:12.8%"></div></div><span class="hb-val">15 户</span></div><div class="hbar"><span class="hb-label">10-15万</span><div class="hb-track"><div class="hb-fill " style="width:11.1%"></div></div><span class="hb-val">13 户</span></div><div class="hbar"><span class="hb-label">15-20万</span><div class="hb-track"><div class="hb-fill " style="width:24.8%"></div></div><span class="hb-val">29 户</span></div><div class="hbar"><span class="hb-label">20万+</span><div class="hb-track"><div class="hb-fill " style="width:100.0%"></div></div><span class="hb-val">117 户</span></div></div>
+    </div>
+    <div class="subcard">
+      <div class="chart-title">风险侧（非暗桩口径：risk_level / overdue_count / loan_flag 公开字段）</div>
+      <div class="mini-grid" style="margin-top:0;margin-bottom:16px">
+        <div class="mini"><div class="m-v">68 户</div><div class="m-l">逾期客户（34.0%）</div></div>
+        <div class="mini"><div class="m-v">105 户</div><div class="m-l">信贷客户（loan_flag=1）</div></div>
+        <div class="mini"><div class="m-v">30 户</div><div class="m-l">高风险等级</div></div>
+      </div>
+      <div class="chart-title">风险等级分布（户）</div>
+      <div class="hbars"><div class="hbar"><span class="hb-label">高风险</span><div class="hb-track"><div class="hb-fill " style="width:22.7%"></div></div><span class="hb-val">30 户</span></div><div class="hbar"><span class="hb-label">中风险</span><div class="hb-track"><div class="hb-fill " style="width:28.8%"></div></div><span class="hb-val">38 户</span></div><div class="hbar"><span class="hb-label">低风险</span><div class="hb-track"><div class="hb-fill " style="width:100.0%"></div></div><span class="hb-val">132 户</span></div></div>
+      <div class="note">风险等级：高 30 / 中 38 / 低 132；逾期客户 68 户（34.0%），信贷客户 105 户。详见 Q2。</div>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="cooccurrence-rules">
+  <div class="sec-head"><span class="sec-bar"></span><h2>交叉销售：商户共现矩阵与强规则</h2><span class="pill">关联规则 · 三指标联判</span></div>
+  <p class="sec-q">客户 = 篮子；共现矩阵为 6×6 对称矩阵，对角线为客户级篮数；强规则按 lift 降序展示 TOP10。</p>
+  <div class="grid2o">
+    <div class="subcard">
+      <div class="chart-title">商户共现矩阵（客户级，对称）· 对角最大 153（超市 × 超市）</div>
+      <table class="heat"><tr><th></th><th>娱乐</th><th>缴费</th><th>购物</th><th>超市</th><th>转账</th><th>餐饮</th></tr><tr><th>娱乐</th><td class="heat-cell diag" style="background:rgba(77,163,255,0.47);color:#e8f2ff">83</td><td class="heat-cell" style="background:rgba(77,163,255,0.26);color:#e8f2ff">39</td><td class="heat-cell" style="background:rgba(77,163,255,0.33);color:#e8f2ff">54</td><td class="heat-cell" style="background:rgba(77,163,255,0.37);color:#e8f2ff">61</td><td class="heat-cell" style="background:rgba(77,163,255,0.22);color:#e8f2ff">29</td><td class="heat-cell" style="background:rgba(77,163,255,0.35);color:#e8f2ff">58</td></tr><tr><th>缴费</th><td class="heat-cell" style="background:rgba(77,163,255,0.26);color:#e8f2ff">39</td><td class="heat-cell diag" style="background:rgba(77,163,255,0.56);color:#06121f">103</td><td class="heat-cell" style="background:rgba(77,163,255,0.35);color:#e8f2ff">58</td><td class="heat-cell" style="background:rgba(77,163,255,0.44);color:#e8f2ff">77</td><td class="heat-cell" style="background:rgba(77,163,255,0.26);color:#e8f2ff">38</td><td class="heat-cell" style="background:rgba(77,163,255,0.41);color:#e8f2ff">71</td></tr><tr><th>购物</th><td class="heat-cell" style="background:rgba(77,163,255,0.33);color:#e8f2ff">54</td><td class="heat-cell" style="background:rgba(77,163,255,0.35);color:#e8f2ff">58</td><td class="heat-cell diag" style="background:rgba(77,163,255,0.57);color:#06121f">104</td><td class="heat-cell" style="background:rgba(77,163,255,0.44);color:#e8f2ff">76</td><td class="heat-cell" style="background:rgba(77,163,255,0.30);color:#e8f2ff">46</td><td class="heat-cell" style="background:rgba(77,163,255,0.40);color:#e8f2ff">68</td></tr><tr><th>超市</th><td class="heat-cell" style="background:rgba(77,163,255,0.37);color:#e8f2ff">61</td><td class="heat-cell" style="background:rgba(77,163,255,0.44);color:#e8f2ff">77</td><td class="heat-cell" style="background:rgba(77,163,255,0.44);color:#e8f2ff">76</td><td class="heat-cell diag" style="background:rgba(77,163,255,0.80);color:#06121f">153</td><td class="heat-cell" style="background:rgba(77,163,255,0.38);color:#e8f2ff">63</td><td class="heat-cell" style="background:rgba(77,163,255,0.59);color:#06121f">108</td></tr><tr><th>转账</th><td class="heat-cell" style="background:rgba(77,163,255,0.22);color:#e8f2ff">29</td><td class="heat-cell" style="background:rgba(77,163,255,0.26);color:#e8f2ff">38</td><td class="heat-cell" style="background:rgba(77,163,255,0.30);color:#e8f2ff">46</td><td class="heat-cell" style="background:rgba(77,163,255,0.38);color:#e8f2ff">63</td><td class="heat-cell diag" style="background:rgba(77,163,255,0.45);color:#e8f2ff">79</td><td class="heat-cell" style="background:rgba(77,163,255,0.32);color:#e8f2ff">51</td></tr><tr><th>餐饮</th><td class="heat-cell" style="background:rgba(77,163,255,0.35);color:#e8f2ff">58</td><td class="heat-cell" style="background:rgba(77,163,255,0.41);color:#e8f2ff">71</td><td class="heat-cell" style="background:rgba(77,163,255,0.40);color:#e8f2ff">68</td><td class="heat-cell" style="background:rgba(77,163,255,0.59);color:#06121f">108</td><td class="heat-cell" style="background:rgba(77,163,255,0.32);color:#e8f2ff">51</td><td class="heat-cell diag" style="background:rgba(77,163,255,0.74);color:#06121f">140</td></tr></table>
+      <div class="heat-legend"><span>低</span><span class="sw"></span><span>高</span><span style="margin-left:8px">跨品类最高：超市×餐饮 108 / 超市×缴费 77 / 超市×购物 76</span></div>
+    </div>
+    <div class="subcard">
+      <div class="chart-title">强规则表（support ≥ 0.1 且 confidence ≥ 0.5 且 lift &gt; 1；展示 lift TOP10）</div>
+      <table>
+        <thead><tr><th>规则</th><th class="num">support</th><th class="num">confidence</th><th class="num">lift</th></tr></thead>
+        <tbody><tr><td>{娱乐,转账}→{购物}</td><td class="num">0.1005</td><td class="num">0.6897</td><td class="num"><span class="lift-badge" style="background:rgba(56,211,159,0.71);color:#eafff7">1.3196</span></td></tr><tr><td>{娱乐,缴费}→{购物}</td><td class="num">0.1307</td><td class="num">0.6667</td><td class="num"><span class="lift-badge" style="background:rgba(56,211,159,0.59);color:#eafff7">1.2756</span></td></tr><tr><td>{购物,餐饮}→{娱乐}</td><td class="num">0.1809</td><td class="num">0.5294</td><td class="num"><span class="lift-badge" style="background:rgba(56,211,159,0.58);color:#eafff7">1.2693</span></td></tr><tr><td>{娱乐}→{购物}</td><td class="num">0.2714</td><td class="num">0.6506</td><td class="num"><span class="lift-badge" style="background:rgba(56,211,159,0.51);color:#eafff7">1.2449</span></td></tr><tr><td>{购物}→{娱乐}</td><td class="num">0.2714</td><td class="num">0.5192</td><td class="num"><span class="lift-badge" style="background:rgba(56,211,159,0.51);color:#eafff7">1.2449</span></td></tr><tr><td>{购物,超市}→{娱乐}</td><td class="num">0.1910</td><td class="num">0.5000</td><td class="num"><span class="lift-badge" style="background:rgba(56,211,159,0.39);color:#eafff7">1.1988</span></td></tr><tr><td>{娱乐,超市}→{购物}</td><td class="num">0.1910</td><td class="num">0.6230</td><td class="num"><span class="lift-badge" style="background:rgba(56,211,159,0.37);color:#eafff7">1.1920</span></td></tr><tr><td>{娱乐,餐饮}→{购物}</td><td class="num">0.1809</td><td class="num">0.6207</td><td class="num"><span class="lift-badge" style="background:rgba(56,211,159,0.36);color:#eafff7">1.1877</span></td></tr><tr><td>{娱乐,转账}→{超市}</td><td class="num">0.1256</td><td class="num">0.8621</td><td class="num"><span class="lift-badge" style="background:rgba(56,211,159,0.18);color:#eafff7">1.1213</span></td></tr><tr><td>{转账}→{购物}</td><td class="num">0.2312</td><td class="num">0.5823</td><td class="num"><span class="lift-badge" style="background:rgba(56,211,159,0.16);color:#eafff7">1.1142</span></td></tr></tbody>
+      </table>
+      <div class="note">首行 {娱乐,转账}→{购物}：support 0.1005 / confidence 0.6897 / lift 1.3196（lift &gt; 1 为正相关）。</div>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="top10">
+  <div class="sec-head"><span class="sec-bar"></span><h2>大额交易 TOP10 明细</h2><span class="pill">金额降序 · 非暗桩字段</span></div>
+  <p class="sec-q">金额前十笔交易：全部落在 01:00–04:00，渠道为网银 7 笔、APP 3 笔；商户为转账 5 笔、购物 5 笔。</p>
+  <table>
+    <thead><tr><th class="num">#</th><th>交易号</th><th>客户</th><th>日期</th><th class="num">时段</th>
+      <th class="num">金额（元）</th><th>渠道</th><th>商户类别</th></tr></thead>
+    <tbody><tr><td class="num">1</td><td>T0382</td><td>C0020</td><td>2026-02-21</td><td class="num">02:00</td><td class="num">43,690.22</td><td>网银</td><td>转账</td></tr><tr><td class="num">2</td><td>T0804</td><td>C0098</td><td>2026-03-14</td><td class="num">03:00</td><td class="num">42,191.41</td><td>网银</td><td>转账</td></tr><tr><td class="num">3</td><td>T0473</td><td>C0094</td><td>2026-03-22</td><td class="num">01:00</td><td class="num">38,813.13</td><td>APP</td><td>购物</td></tr><tr><td class="num">4</td><td>T0007</td><td>C0085</td><td>2026-03-12</td><td class="num">03:00</td><td class="num">37,924.27</td><td>网银</td><td>转账</td></tr><tr><td class="num">5</td><td>T0747</td><td>C0048</td><td>2026-05-05</td><td class="num">03:00</td><td class="num">35,442.30</td><td>网银</td><td>购物</td></tr><tr><td class="num">6</td><td>T0272</td><td>C0096</td><td>2026-05-08</td><td class="num">04:00</td><td class="num">32,081.66</td><td>APP</td><td>购物</td></tr><tr><td class="num">7</td><td>T0958</td><td>C0057</td><td>2026-06-14</td><td class="num">02:00</td><td class="num">29,145.72</td><td>APP</td><td>购物</td></tr><tr><td class="num">8</td><td>T0726</td><td>C0142</td><td>2026-01-04</td><td class="num">04:00</td><td class="num">27,107.61</td><td>网银</td><td>转账</td></tr><tr><td class="num">9</td><td>T0420</td><td>C0093</td><td>2026-02-11</td><td class="num">01:00</td><td class="num">24,521.68</td><td>网银</td><td>转账</td></tr><tr><td class="num">10</td><td>T0042</td><td>C0083</td><td>2026-03-24</td><td class="num">03:00</td><td class="num">22,528.52</td><td>网银</td><td>购物</td></tr></tbody>
+  </table>
+  <div class="note">第 10 名 22,528.52 元、第 11 名 20,713.00 元；TOP10 全部为 01:00–04:00 的转账/购物大额交易。</div>
+</section>
+
+<section class="card" id="evening">
+  <div class="sec-head"><span class="sec-bar"></span><h2>晚间时段观察卡（≥19:00）</h2><span class="pill">高频小额 · 风险观察点</span></div>
+  <p class="sec-q">晚间（19:00 后）交易笔数占比 vs 金额占比 vs 笔均对比全天。</p>
+  <div class="statrow">
+    <div class="stat"><div class="s-l">晚间交易笔数（≥19:00）</div><div class="s-v">282 笔</div><div class="s-sub">占全部 26.6%</div></div>
+    <div class="stat"><div class="s-l">晚间交易金额</div><div class="s-v">19.9%</div><div class="s-sub">金额 382,204.68 元</div></div>
+    <div class="stat warn"><div class="s-l">晚间笔均 vs 全天笔均</div><div class="s-v">1,355.34 元</div><div class="s-sub">全天 1,816.89 元</div></div>
+  </div>
+  <div class="mini-grid" style="margin-top:0"><div class="mini"><div class="m-v">71 笔</div><div class="m-l">19:00–20:00 · 金额 98,167 元</div></div><div class="mini"><div class="m-v">103 笔</div><div class="m-l">20:00–21:00 · 金额 134,350 元</div></div><div class="mini"><div class="m-v">108 笔</div><div class="m-l">21:00–22:00 · 金额 149,687 元</div></div></div>
+  <div class="insight"><b>观察</b><span>晚间笔数占 26.6% 但金额只占 19.9%，笔均 1,355.34 元低于全天 1,816.89 元 → 晚间是高频小额形态；大额 TOP10 全部集中在凌晨 01:00–04:00，与晚间小额不矛盾，是两类不同场景。</span></div>
+  <div class="note">统计口径：晚间 = txn_hour ≥ 19（19:00–24:00），取自 dashboard_data.json 的 evening_profile；笔均 382,204.68 ÷ 282 = 1,355.34 元（讲义文字写 1355.16，经源数据复算以 1355.34 为准，详见 README AI 对账表）。</div>
+</section>
+
+<!-- ===================== 业务五题 ===================== -->
+<section class="card" id="q1">
+  <div class="sec-head"><span class="sec-bar"></span><h2>Q1 同时持有娱乐 / 购物 / 转账的客户</h2><span class="pill">营销 · 联名卡目标客群</span></div>
+  <p class="sec-q">给娱乐+购物+转账联名卡定目标客群：说清人数与城市分布。</p>
   <div class="grid2">
     <div>
       <div class="bigstat"><span class="bs-value">20</span><span class="bs-unit">户</span></div>
-      <p class="bs-note">同时持有三类交易的客户，占全部 200 户的 <b>10.0%</b>，
-      分布在 <b>6</b> 个城市。</p>
+      <p class="bs-note">同时持有三类交易的客户，占全部 200 户的 <b>10.0%</b>；
+      其中 <b>19</b> 户有城市记录、分布在 <b>6</b> 个城市，
+      另 <b>1</b> 户城市缺失（C0034）。</p>
       <div class="mini-grid">
         <div class="mini"><div class="m-v">54</div><div class="m-l">娱乐 + 购物（户）</div></div>
         <div class="mini"><div class="m-v">29</div><div class="m-l">娱乐 + 转账（户）</div></div>
@@ -156,54 +277,60 @@ tr.hl td:first-child{box-shadow:inset 3px 0 0 var(--red)}
       </div>
     </div>
     <div>
-      <div class="chart-title">同时持有三类交易的客户 · 城市分布（户）</div>
-      <div class="hbars"><div class="hbar"><span class="hb-label">大理</span><div class="hb-track"><div class="hb-fill " style="width:100.0%"></div></div><span class="hb-val">6 户</span></div><div class="hbar"><span class="hb-label">昭通</span><div class="hb-track"><div class="hb-fill " style="width:100.0%"></div></div><span class="hb-val">6 户</span></div><div class="hbar"><span class="hb-label">昆明</span><div class="hb-track"><div class="hb-fill " style="width:50.0%"></div></div><span class="hb-val">3 户</span></div><div class="hbar"><span class="hb-label">曲靖</span><div class="hb-track"><div class="hb-fill " style="width:33.3%"></div></div><span class="hb-val">2 户</span></div><div class="hbar"><span class="hb-label">玉溪</span><div class="hb-track"><div class="hb-fill " style="width:16.7%"></div></div><span class="hb-val">1 户</span></div><div class="hbar"><span class="hb-label">红河</span><div class="hb-track"><div class="hb-fill " style="width:16.7%"></div></div><span class="hb-val">1 户</span></div></div>
+      <div class="chart-title">同时持有三类交易的客户 · 城市分布（户，含未知）</div>
+      <div class="hbars"><div class="hbar"><span class="hb-label">大理</span><div class="hb-track"><div class="hb-fill " style="width:100.0%"></div></div><span class="hb-val">6 户</span></div><div class="hbar"><span class="hb-label">昭通</span><div class="hb-track"><div class="hb-fill " style="width:100.0%"></div></div><span class="hb-val">6 户</span></div><div class="hbar"><span class="hb-label">昆明</span><div class="hb-track"><div class="hb-fill " style="width:50.0%"></div></div><span class="hb-val">3 户</span></div><div class="hbar"><span class="hb-label">曲靖</span><div class="hb-track"><div class="hb-fill " style="width:33.3%"></div></div><span class="hb-val">2 户</span></div><div class="hbar"><span class="hb-label">玉溪</span><div class="hb-track"><div class="hb-fill " style="width:16.7%"></div></div><span class="hb-val">1 户</span></div><div class="hbar"><span class="hb-label">红河</span><div class="hb-track"><div class="hb-fill " style="width:16.7%"></div></div><span class="hb-val">1 户</span></div><div class="hbar"><span class="hb-label">未知</span><div class="hb-track"><div class="hb-fill gray" style="width:16.7%"></div></div><span class="hb-val">1 户</span></div></div>
     </div>
   </div>
-  <div class="note">统计口径：同一客户在交易流水中至少各出现一笔「娱乐」「购物」「转账」商户类别交易；城市取客户表公开字段 city。</div>
+  <div class="insight"><b>建议</b><span>首批联名卡目标名单优先大理、昭通（大理 6 户、昭通 6 户，合计 12 户，占 20 户的 60%）；其余四城小规模测试，缺失城市的 1 户补录后再纳入。</span></div>
+  <div class="note">统计口径：同一客户在交易流水中至少各出现一笔「娱乐」「购物」「转账」商户类别交易；城市取客户表公开字段 city。全表 city 缺失 5 户（C0034、C0056、C0084、C0125、C0178），其中 Q1 命中 C0034 共 1 户。</div>
 </section>
 
-<!-- Q2 -->
-<section class="card">
-  <div class="sec-head"><span class="sec-bar"></span><h2>Q2 高风险客户的信贷持有与逾期</h2><span class="pill">信贷风控</span></div>
-  <p class="sec-q">高风险客户的信贷持有率和逾期情况如何？同时展示其他等级的逾期人数，便于比较。</p>
+<section class="card" id="q2">
+  <div class="sec-head"><span class="sec-bar"></span><h2>Q2 高风险客户的信贷持有与逾期</h2><span class="pill">信贷风控 · 等级等于逾期吗</span></div>
+  <p class="sec-q">高风险等级客户中，信贷持有率与逾期情况如何？等级等于逾期吗？</p>
   <div class="statrow">
     <div class="stat warn"><div class="s-l">高风险客户</div><div class="s-v">30 户</div></div>
-    <div class="stat"><div class="s-l">高风险信贷持有率</div><div class="s-v">73.3%</div></div>
-    <div class="stat warn"><div class="s-l">高风险逾期客户</div><div class="s-v">30 人</div></div>
+    <div class="stat"><div class="s-l">高风险信贷持有率</div><div class="s-v">73.3%</div><div class="s-sub">22 户持有信贷</div></div>
+    <div class="stat warn"><div class="s-l">高风险逾期客户</div><div class="s-v">30 户</div><div class="s-sub">逾期率 100.0%</div></div>
   </div>
   <table>
     <thead><tr><th>风险等级</th><th class="num">客户数</th><th class="num">信贷客户</th><th class="num">信贷持有率</th>
-      <th class="num">逾期人数</th><th>逾期占比</th><th class="num">逾期率</th></tr></thead>
-    <tbody><tr class="hl"><td><b>高风险</b></td><td class="num">30</td><td class="num">22</td><td class="num">73.3%</td><td class="num">30</td><td><div class="tinybar"><i style="width:100%"></i></div></td><td class="num">100.0%</td></tr><tr><td><b>中风险</b></td><td class="num">38</td><td class="num">18</td><td class="num">47.4%</td><td class="num">38</td><td><div class="tinybar"><i style="width:100%"></i></div></td><td class="num">100.0%</td></tr><tr><td><b>低风险</b></td><td class="num">132</td><td class="num">65</td><td class="num">49.2%</td><td class="num">0</td><td><div class="tinybar"><i style="width:0%"></i></div></td><td class="num">0.0%</td></tr></tbody>
+      <th class="num">逾期户数</th><th>占全部逾期户比例</th><th class="num">逾期率</th><th class="num">户均逾期次数</th></tr></thead>
+    <tbody><tr class="hl"><td><b>高风险</b></td><td class="num">30</td><td class="num">22</td><td class="num">73.3%</td><td class="num">30</td><td><div class="tinybar"><i style="width:44%"></i></div></td><td class="num">100.0%</td><td class="num">2.50</td></tr><tr><td><b>中风险</b></td><td class="num">38</td><td class="num">18</td><td class="num">47.4%</td><td class="num">38</td><td><div class="tinybar"><i style="width:56%"></i></div></td><td class="num">100.0%</td><td class="num">1.16</td></tr><tr><td><b>低风险</b></td><td class="num">132</td><td class="num">65</td><td class="num">49.2%</td><td class="num">0</td><td><div class="tinybar"><i style="width:0%"></i></div></td><td class="num">0.0%</td><td class="num">0.00</td></tr></tbody>
   </table>
-  <div class="insight"><b>对比</b><span>高风险 30 户中 22 户持有信贷（73.3%），
-    高于中风险的 47.4% 与低风险的 49.2%；逾期人数为高风险 30 人、
-    中风险 38 人、低风险 0 人。</span></div>
-  <div class="note">统计口径：信贷客户 = loan_flag 为 1；逾期客户 = overdue_count &gt; 0，按客户去重；风险等级取公开字段 risk_level。
-  <b>未读取 is_default / is_fraud</b>。</div>
+  <div class="insight"><b>答：等级等于逾期吗？</b><span>在本数据中，<b>是否逾期与风险等级完全重合</b>：高风险 30 户 + 中风险 38 户共 68 户全部逾期（100%），低风险 132 户全部未逾期（0%）。但高/中并非等价：高风险信贷持有率 73.3% vs 中风险 47.4%，户均逾期次数 2.50 vs 1.16。等级本质上映射了逾期状态，不能当作独立于逾期的预测结论。</span></div>
+  <div class="note">统计口径：信贷客户 = loan_flag 为 1；逾期客户 = overdue_count &gt; 0，按客户去重；风险等级取公开字段 risk_level。<b>未读取 is_default / is_fraud</b>。</div>
 </section>
 
-<!-- Q3 -->
-<section class="card">
-  <div class="sec-head"><span class="sec-bar"></span><h2>Q3 夜间交易与大额交易</h2><span class="pill">反欺诈</span></div>
-  <p class="sec-q">夜间交易与白天有什么不同？大额交易前十笔集中在哪些时段和渠道？</p>
+<section class="card" id="q3">
+  <div class="sec-head"><span class="sec-bar"></span><h2>Q3 晚间 / 深夜交易与大额交易</h2><span class="pill">反欺诈 · 两种口径</span></div>
+  <p class="sec-q">夜间交易与白天比有什么不同？大额交易落在哪些时段和渠道？</p>
+
+  <div class="chart-title">口径一（五指指令）：晚间 ≥19:00 vs 全天</div>
   <div class="statrow">
-    <div class="stat warn"><div class="s-l">夜间 22:00–次日 06:00</div>
+    <div class="stat"><div class="s-l">晚间交易（≥19:00）</div><div class="s-v">282 笔</div><div class="s-sub">占全部 26.6%</div></div>
+    <div class="stat"><div class="s-l">晚间金额占比</div><div class="s-v">19.9%</div><div class="s-sub">金额 382,204.68 元</div></div>
+    <div class="stat warn"><div class="s-l">晚间笔均 vs 全天笔均</div><div class="s-v">1,355.34 元</div><div class="s-sub">全天 1,816.89 元</div></div>
+  </div>
+  <div class="insight"><b>结论</b><span>晚间笔数占 26.6% 高于金额占比 19.9%，笔均 1,355.34 元低于全天 1,816.89 元，是<b>高频小额</b>形态；大额交易前十笔全部落在 <b>01:00–04:00</b>（网银 7 笔、APP 3 笔；转账 5 笔、购物 5 笔），与晚间小额不矛盾，是两类不同风险场景。<a class="anchor-link" href="#top10">查看大额交易 TOP10 明细 ↑</a></span></div>
+
+  <div class="chart-title" style="margin-top:22px">口径二（补充）：深夜 22:00–次日 06:00 vs 白天 06:00–22:00</div>
+  <div class="statrow">
+    <div class="stat warn"><div class="s-l">深夜 22:00–次日 06:00</div>
       <div class="s-v">15 笔</div><div class="s-sub">笔均 28,424.00 元</div></div>
     <div class="stat"><div class="s-l">白天 06:00–22:00</div>
       <div class="s-v">1,045 笔</div><div class="s-sub">笔均 1,434.97 元</div></div>
-    <div class="stat warn"><div class="s-l">夜间笔均 / 白天笔均</div><div class="s-v">19.8 倍</div>
+    <div class="stat warn"><div class="s-l">深夜笔均 / 白天笔均</div><div class="s-v">19.8 倍</div>
       <div class="s-sub">白天笔均 1,434.97 元</div></div>
   </div>
   <div class="grid2e">
     <div>
-      <div class="chart-title">夜间 / 白天交易对比</div>
+      <div class="chart-title">深夜 / 白天交易对比</div>
       <table>
         <thead><tr><th>时段</th><th class="num">笔数</th><th class="num">笔数占比</th><th class="num">金额（元）</th>
           <th class="num">金额占比</th><th class="num">笔均（元）</th></tr></thead>
         <tbody>
-          <tr><td>夜间（22:00–06:00）</td>
+          <tr><td>深夜（22:00–06:00）</td>
             <td class="num">15</td><td class="num">1.42%</td>
             <td class="num">426,359.93</td><td class="num">22.1%</td>
             <td class="num">28,424.00</td></tr>
@@ -213,39 +340,27 @@ tr.hl td:first-child{box-shadow:inset 3px 0 0 var(--red)}
             <td class="num">1,434.97</td></tr>
         </tbody>
       </table>
-      <div class="insight"><b>结论</b><span>夜间仅 15 笔（占 1.42%），
-        却贡献 22.1% 的交易金额，笔均 28,424.00 元，是白天
-        1,434.97 元的 19.8 倍。</span></div>
+      <div class="insight"><b>补充结论</b><span>若把深夜定义为 22:00–06:00：仅 15 笔（占 1.42%），却贡献 22.1% 的交易金额，笔均 28,424.00 元，是白天 1,434.97 元的 19.8 倍。</span></div>
     </div>
     <div>
-      <div class="chart-title">夜间 / 白天笔数占比</div>
+      <div class="chart-title">深夜 / 白天笔数占比</div>
       <div class="donut-wrap">
         <div class="donut" style="background:conic-gradient(#ff8c5c 0deg 5.1deg,#2f7cf6 5.1deg 360deg);">
-          <div class="d-hole"><span class="d-num">1.42%</span><span class="d-lab">夜间笔数占比</span></div>
+          <div class="d-hole"><span class="d-num">1.42%</span><span class="d-lab">深夜笔数占比</span></div>
         </div>
         <div class="legend">
-          <div><i style="background:#ff8c5c"></i>夜间 15 笔</div>
+          <div><i style="background:#ff8c5c"></i>深夜 15 笔</div>
           <div><i style="background:#2f7cf6"></i>白天 1,045 笔</div>
         </div>
       </div>
     </div>
   </div>
-  <div class="chart-title" style="margin-top:22px">大额交易前十笔（按金额降序）</div>
-  <table>
-    <thead><tr><th class="num">#</th><th>交易号</th><th>客户</th><th>日期</th><th class="num">时段</th>
-      <th class="num">金额（元）</th><th>渠道</th><th>商户类别</th></tr></thead>
-    <tbody><tr><td class="num">1</td><td>T0382</td><td>C0020</td><td>2026-02-21</td><td class="num">02:00</td><td class="num">43,690.22</td><td>网银</td><td>转账</td></tr><tr><td class="num">2</td><td>T0804</td><td>C0098</td><td>2026-03-14</td><td class="num">03:00</td><td class="num">42,191.41</td><td>网银</td><td>转账</td></tr><tr><td class="num">3</td><td>T0473</td><td>C0094</td><td>2026-03-22</td><td class="num">01:00</td><td class="num">38,813.13</td><td>APP</td><td>购物</td></tr><tr><td class="num">4</td><td>T0007</td><td>C0085</td><td>2026-03-12</td><td class="num">03:00</td><td class="num">37,924.27</td><td>网银</td><td>转账</td></tr><tr><td class="num">5</td><td>T0747</td><td>C0048</td><td>2026-05-05</td><td class="num">03:00</td><td class="num">35,442.30</td><td>网银</td><td>购物</td></tr><tr><td class="num">6</td><td>T0272</td><td>C0096</td><td>2026-05-08</td><td class="num">04:00</td><td class="num">32,081.66</td><td>APP</td><td>购物</td></tr><tr><td class="num">7</td><td>T0958</td><td>C0057</td><td>2026-06-14</td><td class="num">02:00</td><td class="num">29,145.72</td><td>APP</td><td>购物</td></tr><tr><td class="num">8</td><td>T0726</td><td>C0142</td><td>2026-01-04</td><td class="num">04:00</td><td class="num">27,107.61</td><td>网银</td><td>转账</td></tr><tr><td class="num">9</td><td>T0420</td><td>C0093</td><td>2026-02-11</td><td class="num">01:00</td><td class="num">24,521.68</td><td>网银</td><td>转账</td></tr><tr><td class="num">10</td><td>T0042</td><td>C0083</td><td>2026-03-24</td><td class="num">03:00</td><td class="num">22,528.52</td><td>网银</td><td>购物</td></tr></tbody>
-  </table>
-  <div class="insight"><b>集中度</b><span>前十笔全部发生在 01:00–04:00（夜间），
-    渠道以网银 7 笔为主、APP 3 笔。</span></div>
-  <div class="note">统计口径：<b>夜间 = 22:00–次日 06:00</b>，
-  白天 = 06:00–22:00；跨日按交易小时归属。金额单位为元，未做任何剔除。</div>
+  <div class="note">统计口径：<b>晚间 = 19:00–24:00</b>（dashboard_data.json 的 evening_profile）；<b>深夜 = 22:00–次日 06:00</b>，白天 = 06:00–22:00（按 txn_hour 归属，跨零点归入深夜）。两种口径不可混用；本数据未读取 is_fraud，夜间/大额分析只能作为风险观察点，不能直接判定欺诈。</div>
 </section>
 
-<!-- Q4 -->
-<section class="card">
+<section class="card" id="q4">
   <div class="sec-head"><span class="sec-bar"></span><h2>Q4 APP 渠道表现</h2><span class="pill">渠道运营</span></div>
-  <p class="sec-q">APP 交易占比多少，哪个时段最活跃，主要商户类别有哪些？</p>
+  <p class="sec-q">APP 渠道的交易占比、时段特征、主要商户类别。</p>
   <div class="grid2">
     <div>
       <div class="chart-title">APP 交易笔数占比</div>
@@ -254,7 +369,7 @@ tr.hl td:first-child{box-shadow:inset 3px 0 0 var(--red)}
           <div class="d-hole"><span class="d-num">29.5%</span><span class="d-lab">APP 占比</span></div>
         </div>
         <div class="legend">
-          <div><i style="background:#4da3ff"></i>APP 313 笔 / 577,455 元</div>
+          <div><i style="background:#4da3ff"></i>APP 313 笔 / 577,455.04 元</div>
           <div><i style="background:rgba(77,163,255,.25)"></i>其他渠道 747 笔</div>
         </div>
       </div>
@@ -262,50 +377,71 @@ tr.hl td:first-child{box-shadow:inset 3px 0 0 var(--red)}
     <div>
       <div class="chart-title">APP 交易时段分布（笔）· 最活跃 20:00</div>
       <div class="vchart"><div class="vcol"><div class="vwrap"><div class="vbar" style="height:3.8%"><span class="vval">2</span></div></div><span class="vx">01</span></div><div class="vcol"><div class="vwrap"><div class="vbar" style="height:3.8%"><span class="vval">2</span></div></div><span class="vx">02</span></div><div class="vcol"><div class="vwrap"><div class="vbar" style="height:3.8%"><span class="vval">2</span></div></div><span class="vx">04</span></div><div class="vcol"><div class="vwrap"><div class="vbar" style="height:34.6%"><span class="vval">18</span></div></div><span class="vx">09</span></div><div class="vcol"><div class="vwrap"><div class="vbar" style="height:25.0%"><span class="vval">13</span></div></div><span class="vx">10</span></div><div class="vcol"><div class="vwrap"><div class="vbar" style="height:44.2%"><span class="vval">23</span></div></div><span class="vx">11</span></div><div class="vcol"><div class="vwrap"><div class="vbar" style="height:38.5%"><span class="vval">20</span></div></div><span class="vx">12</span></div><div class="vcol"><div class="vwrap"><div class="vbar" style="height:26.9%"><span class="vval">14</span></div></div><span class="vx">13</span></div><div class="vcol"><div class="vwrap"><div class="vbar" style="height:46.2%"><span class="vval">24</span></div></div><span class="vx">14</span></div><div class="vcol"><div class="vwrap"><div class="vbar" style="height:30.8%"><span class="vval">16</span></div></div><span class="vx">15</span></div><div class="vcol"><div class="vwrap"><div class="vbar" style="height:51.9%"><span class="vval">27</span></div></div><span class="vx">16</span></div><div class="vcol"><div class="vwrap"><div class="vbar" style="height:36.5%"><span class="vval">19</span></div></div><span class="vx">17</span></div><div class="vcol"><div class="vwrap"><div class="vbar" style="height:30.8%"><span class="vval">16</span></div></div><span class="vx">18</span></div><div class="vcol"><div class="vwrap"><div class="vbar" style="height:36.5%"><span class="vval">19</span></div></div><span class="vx">19</span></div><div class="vcol"><div class="vwrap"><div class="vbar peak" style="height:100.0%"><span class="vval">52</span></div></div><span class="vx">20</span></div><div class="vcol"><div class="vwrap"><div class="vbar" style="height:88.5%"><span class="vval">46</span></div></div><span class="vx">21</span></div></div>
-      <div class="insight"><b>峰值</b><span>20:00 时段 52 笔，
-        20:00–21:00 两小时合计 98 笔，占 APP 交易的 31.3%。</span></div>
+      <div class="insight"><b>峰值</b><span>20:00 时段 52 笔，20:00–21:00 两小时合计 98 笔，占 APP 交易的 31.3%。</span></div>
     </div>
   </div>
   <div class="chart-title" style="margin-top:20px">APP 主要商户类别（笔）</div>
   <div class="hbars"><div class="hbar"><span class="hb-label">超市</span><div class="hb-track"><div class="hb-fill " style="width:100.0%"></div></div><span class="hb-val">74 笔</span></div><div class="hbar"><span class="hb-label">购物</span><div class="hb-track"><div class="hb-fill " style="width:91.9%"></div></div><span class="hb-val">68 笔</span></div><div class="hbar"><span class="hb-label">娱乐</span><div class="hb-track"><div class="hb-fill " style="width:73.0%"></div></div><span class="hb-val">54 笔</span></div><div class="hbar"><span class="hb-label">餐饮</span><div class="hb-track"><div class="hb-fill " style="width:71.6%"></div></div><span class="hb-val">53 笔</span></div><div class="hbar"><span class="hb-label">缴费</span><div class="hb-track"><div class="hb-fill " style="width:44.6%"></div></div><span class="hb-val">33 笔</span></div><div class="hbar"><span class="hb-label">转账</span><div class="hb-track"><div class="hb-fill " style="width:41.9%"></div></div><span class="hb-val">31 笔</span></div></div>
-  <div class="note">统计口径：渠道 = APP 的交易；时段按 txn_hour 整点归属；商户类别取 merchant_type。占比分母为全部 1,060 笔交易。</div>
+  <div class="insight"><b>建议</b><span>APP 已是交易笔数第一渠道（313 笔、29.5%，笔均 1,844.90 元）；晚间 19–21 时合计 117 笔、占 APP 的 37.4%，建议把 <b>20:00–21:00</b> 作为 APP 运营主时段，围绕超市、购物、娱乐做场景营销；凌晨 01–04 时 APP 仅 6 笔，可保留大额/异常提醒。</span></div>
+  <div class="note">统计口径：渠道 = APP 的交易；时段按 txn_hour 整点归属；商户类别取 merchant_type。占比分母为全部 1,060 笔交易。未展示的 8 个整点（00、03、05–08、22–23 时）APP 交易为 0 笔。</div>
 </section>
 
-<!-- Q5 -->
-<section class="card">
+<section class="card" id="q5">
   <div class="sec-head"><span class="sec-bar"></span><h2>Q5 余额 20 万元以上客户的信贷结构</h2><span class="pill">客群价值</span></div>
-  <p class="sec-q">余额达到 20 万元的客户中，信贷客户占多少？有无信贷的两组客户户均余额相差多少？</p>
+  <p class="sec-q">高余额客户（20 万元以上）里，信贷客户占比与余额差异说明了什么？</p>
   <div class="statrow">
-    <div class="stat"><div class="s-l">余额 ≥ 20 万元客户</div><div class="s-v">117 户</div></div>
-    <div class="stat"><div class="s-l">其中信贷客户</div><div class="s-v">59 户 / 50.4%</div></div>
-    <div class="stat warn"><div class="s-l">户均余额差（有信贷 − 无信贷）</div><div class="s-v">-5,285.29 元</div></div>
+    <div class="stat"><div class="s-l">余额 ≥ 20 万元客户</div><div class="s-v">117 户</div><div class="s-sub">占全部客户 58.5%</div></div>
+    <div class="stat"><div class="s-l">其中信贷客户</div><div class="s-v">59 户 / 50.4%</div><div class="s-sub">无信贷 58 户 / 49.6%</div></div>
+    <div class="stat warn"><div class="s-l">户均余额差（有信贷 − 无信贷）</div><div class="s-v">-5,285.29 元</div><div class="s-sub">无信贷组反而高 5,285.29 元</div></div>
   </div>
   <div class="grid2">
     <div>
       <div class="chart-title">高余额客户内部 · 户均余额对比（元）</div>
-      <div class="hbars"><div class="hbar"><span class="hb-label">有信贷</span><div class="hb-track"><div class="hb-fill amber" style="width:98.5%"></div></div><span class="hb-val">352,830.21</span></div><div class="hbar"><span class="hb-label">无信贷</span><div class="hb-track"><div class="hb-fill green" style="width:100.0%"></div></div><span class="hb-val">358,115.50</span></div></div>
+      <div class="hbars"><div class="hbar wide"><span class="hb-label">有信贷</span><div class="hb-track"><div class="hb-fill amber" style="width:98.5%"></div></div><span class="hb-val">352,830.21 元</span></div><div class="hbar wide"><span class="hb-label">无信贷</span><div class="hb-track"><div class="hb-fill green" style="width:100.0%"></div></div><span class="hb-val">358,115.50 元</span></div></div>
     </div>
     <div>
       <p class="bs-note">余额 ≥ 200,000 元的 117 户中，信贷客户 59 户、占 <b>50.4%</b>；
       有信贷组户均 <b>352,830.21</b> 元，无信贷组户均 <b>358,115.50</b> 元，
-      无信贷组反而高出 <b>5,285.29</b> 元。高余额客户占全部客户的 58.5%。</p>
+      无信贷组反而高出 <b>5,285.29</b> 元（约 1.5%）。</p>
     </div>
   </div>
-  <div class="note">统计口径：高余额 = balance ≥ 200,000 元；信贷 = loan_flag 为 1；户均余额为该组客户 balance 的算术平均。
-  <b>未读取 is_default / is_fraud</b>。</div>
+  <div class="insight"><b>说明了什么</b><span>高余额客户中信贷与非信贷约各半（50.4% vs 49.6%），有信贷组户均余额反而低 5,285.29 元（约 1.5%，远小于两组约 9.17 万元 / 9.19 万元的标准差），说明本样本中“高余额客户多为信贷客户”“信贷带动存款”均不成立，相关不等于因果；深耕应按有无信贷分层，并补充余额中位数、产品持有数再定策略，不宜只推信贷。</span></div>
+  <div class="note">统计口径：高余额 = balance ≥ 200,000 元；信贷 = loan_flag 为 1；户均余额为该组客户 balance 的算术平均。<b>未读取 is_default / is_fraud</b>。</div>
 </section>
 
 <div class="footer">
   <h3>统计口径说明</h3>
   <ul>
-    <li>数据源：transactions.csv（交易流水）与 bank_customers.csv（客户表），共 200 户、1,060 笔交易，区间 2026-01-01 ~ 2026-06-28。</li>
-    <li>夜间 = 22:00–次日 06:00；白天 = 06:00–22:00；按交易发生小时归属，跨零点归入夜间。</li>
-    <li>信贷客户 = loan_flag 为 1；逾期客户 = overdue_count &gt; 0，按客户去重；高余额 = balance ≥ 200,000 元。</li>
-    <li>全部指标仅使用公开字段汇总；<b>未读取、未使用 is_fraud 与 is_default 两列</b>，也未将其作为特征或标签。</li>
+    <li>数据源：五指指令区块取自 data/dashboard_data.json（已全量内联进本页）；业务五题由 data/transactions.csv 与 data/bank_customers.csv 的公开字段复算。共 200 户、1,060 笔交易，区间 2026-01-01 ~ 2026-06-28。</li>
+    <li><b>晚间 = 19:00–24:00</b>（evening_profile 口径）；<b>深夜 = 22:00–次日 06:00</b>；白天 = 06:00–22:00；按交易发生小时归属，跨零点归入深夜。</li>
+    <li>信贷客户 = loan_flag 为 1；逾期客户 = overdue_count &gt; 0，按客户去重；高余额 = balance ≥ 200,000 元；风险等级取公开字段 risk_level。</li>
+    <li>数据质量：city 缺失 5 户（C0034、C0056、C0084、C0125、C0178，其中 Q1 命中 C0034）；age 缺失 8 户。缺失在图表中单列为“未知/缺失”，不静默剔除。</li>
+    <li><b>暗桩纪律：未读取、未使用 is_fraud 与 is_default 两列</b>，也未将其作为特征或标签；CSV 读取时已在 usecols 层排除，dashboard_data.json 的 _meta 也明确声明两列未参与任何聚合。</li>
     <li>金额单位：元；笔均 = 金额合计 ÷ 笔数；占比分母未特别说明时均为全部交易或全部客户。</li>
   </ul>
+  <p class="req">教学虚构数据 · 数据源 dashboard_data.json · 静态版（未来可切换服务器数据源）</p>
   <p class="disc">教学演示虚构数据，非真实统计</p>
+  <p id="data-mode" style="margin-top:8px;color:#6886a6">数据模式：静态数据版 · dashboard_data.json 已内联（file:// 直开）</p>
 </div>
 
+<script type="application/json" id="dashboard-data">{"_meta":{"source":"workspace 演示仓（教学虚构数据）","pipeline":"06_dashboard_data.py 静态汇总","note":"暗桩字段 is_default / is_fraud 未参与任何聚合（暗桩纪律）","generated":"2026-11-27"},"kpi":{"customers":200,"tx_total":1060,"tx_amount_sum":1925901.96,"tx_amount_avg":1816.89,"date_start":"2026-01-01","date_end":"2026-06-28","balance_sum":49969297.97,"product_avg":4.46},"monthly_trend":[{"month":"2026-01","count":181,"amount":295555.13},{"month":"2026-02","count":165,"amount":287634.16},{"month":"2026-03","count":188,"amount":455077.89},{"month":"2026-04","count":172,"amount":267123.43},{"month":"2026-05","count":178,"amount":330057.39},{"month":"2026-06","count":176,"amount":290453.96}],"city_dist":[{"city":"大理","customers":39,"balance_avg":239870.0,"tx_count":199,"tx_amount":359753.91},{"city":"昭通","customers":32,"balance_avg":276855.0,"tx_count":189,"tx_amount":393805.53},{"city":"玉溪","customers":32,"balance_avg":272736.0,"tx_count":173,"tx_amount":306333.15},{"city":"曲靖","customers":32,"balance_avg":257862.0,"tx_count":166,"tx_amount":308280.72},{"city":"昆明","customers":29,"balance_avg":200350.0,"tx_count":159,"tx_amount":251038.23},{"city":"红河","customers":31,"balance_avg":265494.0,"tx_count":147,"tx_amount":267310.82}],"merchant_dist":[{"type":"超市","count":301,"amount":444727.24},{"type":"餐饮","count":229,"amount":331110.04},{"type":"缴费","count":168,"amount":222974.11},{"type":"购物","count":144,"amount":359491.79},{"type":"娱乐","count":119,"amount":163354.08},{"type":"转账","count":99,"amount":404244.7}],"channel_dist":[{"channel":"APP","count":313,"amount":577455.04},{"channel":"柜台","count":264,"amount":389690.88},{"channel":"网银","count":253,"amount":619858.08},{"channel":"ATM","count":230,"amount":338897.96}],"hour_dist":[{"hour":1,"count":3,"amount":81106.28},{"hour":2,"count":4,"amount":110711.79},{"hour":3,"count":5,"amount":154639.59},{"hour":4,"count":3,"amount":79902.27},{"hour":9,"count":89,"amount":133464.19},{"hour":10,"count":61,"amount":88815.06},{"hour":11,"count":74,"amount":114135.63},{"hour":12,"count":70,"amount":93281.28},{"hour":13,"count":82,"amount":124275.32},{"hour":14,"count":81,"amount":118644.67},{"hour":15,"count":78,"amount":107821.15},{"hour":16,"count":76,"amount":117504.8},{"hour":17,"count":85,"amount":128994.37},{"hour":18,"count":67,"amount":90400.88},{"hour":19,"count":71,"amount":98167.41},{"hour":20,"count":103,"amount":134350.12},{"hour":21,"count":108,"amount":149687.15}],"age_dist":[{"band":"≤25","count":31},{"band":"26-35","count":39},{"band":"36-45","count":26},{"band":"46-55","count":37},{"band":"56+","count":59}],"balance_dist":[{"band":"<5万","count":26},{"band":"5-10万","count":15},{"band":"10-15万","count":13},{"band":"15-20万","count":29},{"band":"20万+","count":117}],"product_dist":[{"products":1,"count":24},{"products":2,"count":20},{"products":3,"count":36},{"products":4,"count":24},{"products":5,"count":20},{"products":6,"count":30},{"products":7,"count":25},{"products":8,"count":21}],"risk_profile":{"overdue_customers":68,"overdue_ratio":0.34,"risk_level_dist":{"中":38,"低":132,"高":30},"overdue_by_risk":{"中":38,"高":30},"loan_customers":105},"cooccur_matrix":{"娱乐":{"娱乐":83,"缴费":39,"购物":54,"超市":61,"转账":29,"餐饮":58},"缴费":{"娱乐":39,"缴费":103,"购物":58,"超市":77,"转账":38,"餐饮":71},"购物":{"娱乐":54,"缴费":58,"购物":104,"超市":76,"转账":46,"餐饮":68},"超市":{"娱乐":61,"缴费":77,"购物":76,"超市":153,"转账":63,"餐饮":108},"转账":{"娱乐":29,"缴费":38,"购物":46,"超市":63,"转账":79,"餐饮":51},"餐饮":{"娱乐":58,"缴费":71,"购物":68,"超市":108,"转账":51,"餐饮":140}},"strong_rules_top":[{"rule":"{娱乐,转账}→{购物}","support":0.1005,"confidence":0.6897,"lift":1.3196},{"rule":"{娱乐,缴费}→{购物}","support":0.1307,"confidence":0.6667,"lift":1.2756},{"rule":"{购物,餐饮}→{娱乐}","support":0.1809,"confidence":0.5294,"lift":1.2693},{"rule":"{娱乐}→{购物}","support":0.2714,"confidence":0.6506,"lift":1.2449},{"rule":"{购物}→{娱乐}","support":0.2714,"confidence":0.5192,"lift":1.2449},{"rule":"{购物,超市}→{娱乐}","support":0.191,"confidence":0.5,"lift":1.1988},{"rule":"{娱乐,超市}→{购物}","support":0.191,"confidence":0.623,"lift":1.192},{"rule":"{娱乐,餐饮}→{购物}","support":0.1809,"confidence":0.6207,"lift":1.1877},{"rule":"{娱乐,转账}→{超市}","support":0.1256,"confidence":0.8621,"lift":1.1213},{"rule":"{转账}→{购物}","support":0.2312,"confidence":0.5823,"lift":1.1142}],"large_tx_top10":[{"txn_id":"T0382","customer_id":"C0020","date":"2026-02-21","hour":2,"amount":43690.22,"channel":"网银","merchant_type":"转账"},{"txn_id":"T0804","customer_id":"C0098","date":"2026-03-14","hour":3,"amount":42191.41,"channel":"网银","merchant_type":"转账"},{"txn_id":"T0473","customer_id":"C0094","date":"2026-03-22","hour":1,"amount":38813.13,"channel":"APP","merchant_type":"购物"},{"txn_id":"T0007","customer_id":"C0085","date":"2026-03-12","hour":3,"amount":37924.27,"channel":"网银","merchant_type":"转账"},{"txn_id":"T0747","customer_id":"C0048","date":"2026-05-05","hour":3,"amount":35442.3,"channel":"网银","merchant_type":"购物"},{"txn_id":"T0272","customer_id":"C0096","date":"2026-05-08","hour":4,"amount":32081.66,"channel":"APP","merchant_type":"购物"},{"txn_id":"T0958","customer_id":"C0057","date":"2026-06-14","hour":2,"amount":29145.72,"channel":"APP","merchant_type":"购物"},{"txn_id":"T0726","customer_id":"C0142","date":"2026-01-04","hour":4,"amount":27107.61,"channel":"网银","merchant_type":"转账"},{"txn_id":"T0420","customer_id":"C0093","date":"2026-02-11","hour":1,"amount":24521.68,"channel":"网银","merchant_type":"转账"},{"txn_id":"T0042","customer_id":"C0083","date":"2026-03-24","hour":3,"amount":22528.52,"channel":"网银","merchant_type":"购物"}],"evening_profile":{"evening_tx":282,"evening_ratio":0.266,"evening_amount":382204.68,"evening_amount_ratio":0.1985,"evening_avg":1355.34,"all_avg":1816.89}}</script>
+<script>
+(function(){
+  /* 静态数据版：页面数值已由内联的 dashboard_data.json 静态渲染；
+     http(s) 环境下探测 data/dashboard_data.json 是否可通过 fetch 读取，file:// 直开时使用内联数据，不弹加载失败提示。 */
+  var el = document.getElementById('data-mode');
+  if(!el) return;
+  if(location.protocol === 'http:' || location.protocol === 'https:'){
+    fetch('data/dashboard_data.json')
+      .then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function(d){
+        if(d && d.kpi && d.kpi.customers === 200){
+          el.textContent = '数据模式：静态数据版 · dashboard_data.json 已内联（当前 http 环境 fetch 可达，未来可切换服务器数据源）';
+        }
+      })
+      .catch(function(){});
+  }
+})();
+</script>
 </body>
 </html>
